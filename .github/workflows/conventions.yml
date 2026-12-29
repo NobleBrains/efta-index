@@ -1,0 +1,52 @@
+name: Conventions
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conventions-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  conventions:
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch PR commit objects without checking out PR code
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          for attempt in 1 2 3 4 5; do
+            git fetch --no-tags origin "$HEAD_SHA" && exit 0
+            sleep $((attempt * 3))
+          done
+          exit 1
+      - name: Write PR body to temp file safely
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          python3 -I - <<'PY'
+          import os, pathlib
+          path = pathlib.Path(os.environ["RUNNER_TEMP"]) / "pr-body.md"
+          path.write_text(os.environ.get("PR_BODY", ""), encoding="utf-8")
+          PY
+      - name: Run base-branch convention checker
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 -I tools/check_conventions.py \
+            --base HEAD \
+            --head "$HEAD_SHA" \
+            --check-commits \
+            --pr-body-file "$RUNNER_TEMP/pr-body.md"

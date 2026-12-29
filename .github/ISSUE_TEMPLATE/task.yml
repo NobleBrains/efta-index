@@ -1,0 +1,51 @@
+name: Task
+description: Propose a bounded research, verification, or tool task (human or agent-assisted).
+labels: ["task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do **not** include victim-identifying information, private contact details, raw documents, or accusations.
+        For accidental PII/redaction leaks, follow `SECURITY.md` privately instead of opening an issue.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - source-registration
+        - fact-extraction
+        - fact-verification
+        - hypothesis-review
+        - tool-feature
+        - documentation
+    validations:
+      required: true
+  - type: dropdown
+    id: agent_suitability
+    attributes:
+      label: Agent suitability
+      options:
+        - agent-ready (bounded, verifiable)
+        - human-preferred
+        - needs-maintainer-decision
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope & Source IDs
+      description: Reference exact `SRC-...` / `FACT-...` / `HYP-...` IDs or tool paths.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: Concrete checks required before merging.
+    validations:
+      required: true
+  - type: textarea
+    id: non_goals
+    attributes:
+      label: Non-goals / Out of scope
+      description: What this task must NOT touch.

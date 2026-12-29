@@ -1,0 +1,458 @@
+#!/usr/bin/env python3
+"""Convention, schema, cross-reference, and PII checker (stdlib only, python3 -I safe)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+MAX_FILE_BYTES = 256 * 1024
+
+ALLOWED_ROOT_FILES = {
+    "README.md",
+    "AGENTS.md",
+    "POLICY.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "LICENSE",
+    ".gitignore",
+    ".gitattributes",
+}
+
+ALLOWED_ROOT_DIRS = {
+    ".github",
+    "docs",
+    "schemas",
+    "sources",
+    "facts",
+    "hypotheses",
+    "tools",
+    "tests",
+}
+
+FORBIDDEN_EXTENSIONS = {
+    ".pdf",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+    ".gif",
+    ".bmp",
+    ".tiff",
+    ".tif",
+    ".mp4",
+    ".mov",
+    ".avi",
+    ".mkv",
+    ".mp3",
+    ".wav",
+    ".zip",
+    ".tar",
+    ".tgz",
+    ".gz",
+    ".bz2",
+    ".xz",
+    ".7z",
+    ".rar",
+    ".db",
+    ".sqlite",
+    ".sqlite3",
+    ".parquet",
+}
+
+SCHEMA_DIRS = {
+    "sources": "source.schema.json",
+    "facts": "fact.schema.json",
+    "hypotheses": "hypothesis.schema.json",
+}
+
+TEXT_EXTENSIONS = {
+    ".md",
+    ".json",
+    ".py",
+    ".yml",
+    ".yaml",
+    ".txt",
+    ".csv",
+    ".tsv",
+    ".toml",
+}
+
+EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b")
+SSN_RE = re.compile(r"\b(?!000|666|9\d\d)\d{3}-(?!00)\d{2}-(?!0000)\d{4}\b")
+PHONE_RE = re.compile(
+    r"(?<!\w)(?:\+1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]\d{3}[-.\s]\d{4}(?!\w)"
+)
+ALLOWED_EMAIL_DOMAINS = {
+    "example.com",
+    "example.org",
+    "example.net",
+    "users.noreply.github.com",
+}
+
+CONVENTIONAL_COMMIT_RE = re.compile(
+    r"^(feat|fix|data|tool|docs|test|chore|revert)(\([a-z0-9_-]+\))?!?: .+"
+)
+
+REQUIRED_PR_BODY_MARKERS = [
+    "### What",
+    "### Evidence / Rationale",
+    "### Tested",
+    "Depends on:",
+    "Fixes:",
+    "AI-assisted:",
+]
+
+
+def run_git(repo: Path, args: list[str], binary: bool = False) -> bytes | str:
+    result = subprocess.run(
+        ["git", "-C", str(repo), *args],
+        capture_output=True,
+        check=True,
+    )
+    return result.stdout if binary else result.stdout.decode("utf-8", errors="replace")
+
+
+def validate_value(value: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
+    errors: list[str] = []
+    expected_type = schema.get("type")
+    if expected_type is not None:
+        if expected_type == "object" and not isinstance(value, dict):
+            return [f"{path}: expected object, got {type(value).__name__}"]
+        if expected_type == "array" and not isinstance(value, list):
+            return [f"{path}: expected array, got {type(value).__name__}"]
+        if expected_type == "string" and not isinstance(value, str):
+            return [f"{path}: expected string, got {type(value).__name__}"]
+        if expected_type == "integer" and (
+            not isinstance(value, int) or isinstance(value, bool)
+        ):
+            return [f"{path}: expected integer, got {type(value).__name__}"]
+        if expected_type == "number" and (
+            not isinstance(value, (int, float)) or isinstance(value, bool)
+        ):
+            return [f"{path}: expected number, got {type(value).__name__}"]
+        if expected_type == "boolean" and not isinstance(value, bool):
+            return [f"{path}: expected boolean, got {type(value).__name__}"]
+
+    if "const" in schema and value != schema["const"]:
+        errors.append(f"{path}: must equal {schema['const']!r}")
+    if "enum" in schema and value not in schema["enum"]:
+        errors.append(f"{path}: must be one of {schema['enum']!r}")
+
+    if isinstance(value, str):
+        if "minLength" in schema and len(value) < schema["minLength"]:
+            errors.append(f"{path}: length {len(value)} < minLength {schema['minLength']}")
+        if "maxLength" in schema and len(value) > schema["maxLength"]:
+            errors.append(f"{path}: length {len(value)} > maxLength {schema['maxLength']}")
+        if "pattern" in schema and re.search(schema["pattern"], value) is None:
+            errors.append(f"{path}: does not match pattern {schema['pattern']!r}")
+
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if "minimum" in schema and value < schema["minimum"]:
+            errors.append(f"{path}: value {value} < minimum {schema['minimum']}")
+
+    if isinstance(value, list):
+        if "minItems" in schema and len(value) < schema["minItems"]:
+            errors.append(f"{path}: item count {len(value)} < minItems {schema['minItems']}")
+        if schema.get("uniqueItems"):
+            seen: list[Any] = []
+            for item in value:
+                if item in seen:
+                    errors.append(f"{path}: items must be unique")
+                    break
+                seen.append(item)
+        item_schema = schema.get("items")
+        if isinstance(item_schema, dict):
+            for idx, item in enumerate(value):
+                errors.extend(validate_value(item, item_schema, f"{path}[{idx}]"))
+
+    if isinstance(value, dict):
+        for req in schema.get("required", []):
+            if req not in value:
+                errors.append(f"{path}: missing required field '{req}'")
+        properties = schema.get("properties", {})
+        if schema.get("additionalProperties") is False:
+            for key in value:
+                if key not in properties:
+                    errors.append(f"{path}: unexpected field '{key}'")
+        for key, prop_schema in properties.items():
+            if key in value:
+                errors.extend(validate_value(value[key], prop_schema, f"{path}.{key}"))
+
+    return errors
+
+
+def load_schemas(repo: Path) -> dict[str, dict[str, Any]]:
+    schemas: dict[str, dict[str, Any]] = {}
+    for folder, filename in SCHEMA_DIRS.items():
+        schema_path = repo / "schemas" / filename
+        schemas[folder] = json.loads(schema_path.read_text(encoding="utf-8"))
+    return schemas
+
+
+def scan_pii(rel_path: str, text: str) -> list[str]:
+    if rel_path.startswith("tests/"):
+        return []
+    errors: list[str] = []
+    for line_no, line in enumerate(text.splitlines(), start=1):
+        for match in EMAIL_RE.finditer(line):
+            domain = match.group(1).lower()
+            if domain not in ALLOWED_EMAIL_DOMAINS:
+                errors.append(f"{rel_path}:{line_no}: PII pattern detected (email) — value redacted")
+                break
+        if SSN_RE.search(line):
+            errors.append(f"{rel_path}:{line_no}: PII pattern detected (us-ssn) — value redacted")
+        if PHONE_RE.search(line):
+            errors.append(f"{rel_path}:{line_no}: PII pattern detected (phone) — value redacted")
+    return errors
+
+
+def check_path_policy(rel_path: str, size_bytes: int) -> list[str]:
+    errors: list[str] = []
+    parts = Path(rel_path).parts
+    if not parts:
+        return errors
+    top = parts[0]
+    if len(parts) == 1:
+        if top not in ALLOWED_ROOT_FILES:
+            errors.append(f"{rel_path}: disallowed root file")
+    else:
+        if top not in ALLOWED_ROOT_DIRS:
+            errors.append(f"{rel_path}: disallowed top-level directory '{top}'")
+    lower = rel_path.lower()
+    for ext in FORBIDDEN_EXTENSIONS:
+        if lower.endswith(ext):
+            errors.append(f"{rel_path}: forbidden raw/media/binary file extension '{ext}'")
+            break
+    if size_bytes > MAX_FILE_BYTES:
+        errors.append(f"{rel_path}: file size {size_bytes} bytes exceeds limit {MAX_FILE_BYTES}")
+    return errors
+
+
+def check_record_and_load(
+    rel_path: str,
+    raw: bytes,
+    schemas: dict[str, dict[str, Any]],
+) -> tuple[list[str], str | None, dict[str, Any] | None]:
+    errors: list[str] = []
+    parts = Path(rel_path).parts
+    if len(parts) < 2 or parts[0] not in SCHEMA_DIRS:
+        return errors, None, None
+    folder = parts[0]
+    name = parts[-1]
+    if name == ".gitkeep":
+        return errors, None, None
+    if len(parts) != 2 or not name.endswith(".json"):
+        errors.append(f"{rel_path}: records in '{folder}/' must be flat '<id>.json' files")
+        return errors, None, None
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        errors.append(f"{rel_path}: invalid JSON ({exc})")
+        return errors, None, None
+    schema_errors = validate_value(data, schemas[folder])
+    for err in schema_errors:
+        errors.append(f"{rel_path}: schema error: {err}")
+    if isinstance(data, dict) and isinstance(data.get("id"), str):
+        expected_stem = Path(name).stem
+        if data["id"] != expected_stem:
+            errors.append(f"{rel_path}: id '{data['id']}' does not match filename stem '{expected_stem}'")
+    return errors, folder, data if isinstance(data, dict) else None
+
+
+def check_cross_refs(
+    all_paths: set[str],
+    records_to_check: list[tuple[str, str, dict[str, Any]]],
+) -> list[str]:
+    errors: list[str] = []
+    source_ids = {
+        Path(p).stem for p in all_paths if p.startswith("sources/") and p.endswith(".json") and len(Path(p).parts) == 2
+    }
+    fact_ids = {
+        Path(p).stem for p in all_paths if p.startswith("facts/") and p.endswith(".json") and len(Path(p).parts) == 2
+    }
+    for rel_path, folder, data in records_to_check:
+        if folder == "facts":
+            src_id = data.get("source_id")
+            if isinstance(src_id, str) and src_id not in source_ids:
+                errors.append(f"{rel_path}: missing referenced source 'sources/{src_id}.json'")
+        elif folder == "hypotheses":
+            for key in ("supporting_fact_ids", "contradicting_fact_ids"):
+                refs = data.get(key, [])
+                if isinstance(refs, list):
+                    for fact_id in refs:
+                        if isinstance(fact_id, str) and fact_id not in fact_ids:
+                            errors.append(f"{rel_path}: missing referenced fact 'facts/{fact_id}.json' (in {key})")
+    return errors
+
+
+def check_commits(repo: Path, base: str, head: str) -> list[str]:
+    errors: list[str] = []
+    output = run_git(repo, ["log", "--format=%H %s", f"{base}..{head}"])
+    assert isinstance(output, str)
+    for line in output.splitlines():
+        if not line.strip():
+            continue
+        sha, subject = line.split(" ", 1)
+        if not CONVENTIONAL_COMMIT_RE.match(subject):
+            errors.append(f"commit {sha[:8]}: subject does not follow Conventional Commits: '{subject}'")
+    return errors
+
+
+def check_pr_body(pr_body_file: Path) -> list[str]:
+    errors: list[str] = []
+    body = pr_body_file.read_text(encoding="utf-8")
+    for marker in REQUIRED_PR_BODY_MARKERS:
+        if marker not in body:
+            errors.append(f"PR body: missing required section/field '{marker}'")
+    ai_match = re.search(r"AI-assisted:\s*(yes|no)\b", body, re.IGNORECASE)
+    if not ai_match:
+        errors.append("PR body: 'AI-assisted:' must explicitly state 'yes' or 'no'")
+    return errors
+
+
+def collect_working_tree_files(repo: Path) -> list[str]:
+    tracked = run_git(repo, ["ls-files", "-z"], binary=True)
+    untracked = run_git(repo, ["ls-files", "--others", "--exclude-standard", "-z"], binary=True)
+    assert isinstance(tracked, bytes) and isinstance(untracked, bytes)
+    paths: set[str] = set()
+    for blob in (tracked, untracked):
+        for entry in blob.split(b"\x00"):
+            if entry:
+                rel = entry.decode("utf-8", errors="surrogateescape")
+                if (repo / rel).is_file():
+                    paths.add(rel)
+    return sorted(paths)
+
+
+def check_working_tree(repo: Path) -> list[str]:
+    schemas = load_schemas(repo)
+    files = collect_working_tree_files(repo)
+    all_paths = set(files)
+    errors: list[str] = []
+    records: list[tuple[str, str, dict[str, Any]]] = []
+    for rel in files:
+        full = repo / rel
+        raw = full.read_bytes()
+        errors.extend(check_path_policy(rel, len(raw)))
+        rec_errors, folder, data = check_record_and_load(rel, raw, schemas)
+        errors.extend(rec_errors)
+        if folder and data is not None:
+            records.append((rel, folder, data))
+        if Path(rel).suffix.lower() in TEXT_EXTENSIONS:
+            text = raw.decode("utf-8", errors="replace")
+            errors.extend(scan_pii(rel, text))
+    errors.extend(check_cross_refs(all_paths, records))
+    return errors
+
+
+def check_git_range(repo: Path, base: str, head: str, check_commit_msgs: bool = False) -> list[str]:
+    """Validate changes between base and head purely via git object reads (never checks out head)."""
+    schemas = load_schemas(repo)
+    merge_base_raw = run_git(repo, ["merge-base", base, head])
+    assert isinstance(merge_base_raw, str)
+    merge_base = merge_base_raw.strip()
+    changed_raw = run_git(repo, ["diff", "--name-status", "-z", merge_base, head], binary=True)
+    tree_raw = run_git(repo, ["ls-tree", "-r", "--name-only", "-z", head], binary=True)
+    assert isinstance(changed_raw, bytes) and isinstance(tree_raw, bytes)
+    all_paths = {p.decode("utf-8", errors="surrogateescape") for p in tree_raw.split(b"\x00") if p}
+
+    tokens = [t.decode("utf-8", errors="surrogateescape") for t in changed_raw.split(b"\x00") if t]
+    changed_files: list[str] = []
+    deleted_sources_or_facts = False
+    idx = 0
+    while idx < len(tokens):
+        status = tokens[idx]
+        idx += 1
+        if status.startswith(("R", "C")):
+            old_path = tokens[idx]
+            new_path = tokens[idx + 1]
+            idx += 2
+            changed_files.append(new_path)
+            if status.startswith("R") and old_path.startswith(("sources/", "facts/")):
+                deleted_sources_or_facts = True
+        else:
+            path = tokens[idx]
+            idx += 1
+            if status == "D":
+                if path.startswith(("sources/", "facts/")):
+                    deleted_sources_or_facts = True
+            else:
+                changed_files.append(path)
+
+    errors: list[str] = []
+    records_to_check: list[tuple[str, str, dict[str, Any]]] = []
+    checked_set: set[str] = set()
+
+    for rel in sorted(set(changed_files)):
+        raw = run_git(repo, ["show", f"{head}:{rel}"], binary=True)
+        assert isinstance(raw, bytes)
+        errors.extend(check_path_policy(rel, len(raw)))
+        rec_errors, folder, data = check_record_and_load(rel, raw, schemas)
+        errors.extend(rec_errors)
+        if folder and data is not None:
+            records_to_check.append((rel, folder, data))
+            checked_set.add(rel)
+        if Path(rel).suffix.lower() in TEXT_EXTENSIONS:
+            errors.extend(scan_pii(rel, raw.decode("utf-8", errors="replace")))
+
+    if deleted_sources_or_facts:
+        for rel in sorted(all_paths):
+            if rel in checked_set:
+                continue
+            if (rel.startswith("facts/") or rel.startswith("hypotheses/")) and rel.endswith(".json"):
+                raw = run_git(repo, ["show", f"{head}:{rel}"], binary=True)
+                assert isinstance(raw, bytes)
+                try:
+                    data = json.loads(raw.decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    continue
+                if isinstance(data, dict):
+                    folder = rel.split("/", 1)[0]
+                    records_to_check.append((rel, folder, data))
+
+    errors.extend(check_cross_refs(all_paths, records_to_check))
+    if check_commit_msgs:
+        errors.extend(check_commits(repo, merge_base, head))
+    return errors
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Check repository conventions, schemas, cross-refs, and PII.")
+    parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parent.parent)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--working-tree", action="store_true", help="Check all tracked and non-ignored files in the working tree.")
+    mode.add_argument("--base", help="Base git ref (used with --head; reads git objects without checkout).")
+    parser.add_argument("--head", help="Head git ref (used with --base).")
+    parser.add_argument("--check-commits", action="store_true", help="Also verify Conventional Commit subjects in base..head.")
+    parser.add_argument("--pr-body-file", type=Path, help="Optional file containing PR body markdown to check.")
+    args = parser.parse_args(argv)
+
+    errors: list[str] = []
+    if args.working_tree:
+        errors.extend(check_working_tree(args.repo.resolve()))
+    else:
+        if not args.head:
+            parser.error("--head is required when --base is specified")
+        errors.extend(check_git_range(args.repo.resolve(), args.base, args.head, check_commit_msgs=args.check_commits))
+
+    if args.pr_body_file:
+        errors.extend(check_pr_body(args.pr_body_file))
+
+    if errors:
+        for err in errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        print(f"FAILED: {len(errors)} convention error(s) found.", file=sys.stderr)
+        return 1
+
+    print("OK: all convention checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

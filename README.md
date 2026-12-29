@@ -1,0 +1,54 @@
+# epstein-files-kb
+
+A structured, source-grounded, pull-request-reviewed knowledge base and CLI tool repertoire for analyzing publicly released Epstein documents.
+
+> **Placeholder:** Update repository name, owner, license, and contact details before publishing to GitHub.
+
+## Principles
+
+- **Facts only, separated from hypotheses:** Direct, source-cited observations live in `facts/`. Plausible, testable leads live in `hypotheses/` with supporting evidence, counter-evidence, and explicit falsification criteria.
+- **No accusations:** Mentioning a name or entity in a document is never evidence of wrongdoing.
+- **No raw documents or victim data:** Only metadata, hashes, references, short factual quotes, and deterministic tools belong in Git. Raw PDFs, images, videos, and personal contact information are strictly prohibited.
+- **Every PR is verified:** Automated CI checks conventions, schemas, cross-references, and PII patterns. Human `CODEOWNERS` must approve merges under GitHub Branch Rulesets.
+- **Tiered open PR limits:**
+  - `0` merged PRs to `main` → max **1** open PR
+  - `1–19` merged PRs to `main` → max **20** open PRs
+  - `20+` merged PRs to `main` → **unlimited**
+- **Growing tool repertoire:** Reusable, unit-tested Python standard-library CLI tools live in `tools/`.
+
+## Quick start
+
+```bash
+# Run the test suite
+python3 -I -m unittest discover -s tests -v
+
+# Check your local working tree before committing or pushing
+python3 -I tools/check_conventions.py --working-tree
+
+# Fetch a public source OUTSIDE this repository and print a metadata skeleton
+python3 -I tools/fetch_source.py --id SRC-EXAMPLE-0001 --url <https-url> --title "Document title" --publisher "Publisher"
+
+# Generate an empty entry skeleton for sources/, facts/, or hypotheses/
+python3 -I tools/new_entry.py fact --id FACT-EXAMPLE-0001 --source-id SRC-EXAMPLE-0001
+```
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `AGENTS.md` | Concise rules and workflow for AI agents |
+| `POLICY.md` | Safety, privacy, defamation, and redaction policy |
+| `SECURITY.md` | Private reporting path for accidental PII/redaction leaks |
+| `CONTRIBUTING.md` | Human contributor workflow, PR limits, and review tiers |
+| `docs/CONVENTIONS.md` | Schemas, IDs, commits, and tool-authoring conventions |
+| `docs/RULESET.md` | GitHub Branch Ruleset settings to enforce approvals & change requests |
+| `schemas/` | JSON Schemas for `sources/`, `facts/`, and `hypotheses/` |
+| `sources/` | Primary source registry (metadata, URL, SHA-256, retrieval date) |
+| `facts/` | Directly cited factual entries referencing `sources/` |
+| `hypotheses/` | Testable hypotheses/leads with counter-evidence & falsification criteria |
+| `tools/` | Standard-library CLI tools (see [`tools/README.md`](tools/README.md)) |
+| `tests/` | `unittest` test suite for all tools and validation rules |
+
+## License
+
+TBD — choose a license (e.g., MIT, Apache-2.0, CC-BY-4.0 for data) before publishing.
