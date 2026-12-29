@@ -1,8 +1,6 @@
-# epstein-files-kb
+# efta-index
 
-A structured, source-grounded, pull-request-reviewed knowledge base and CLI tool repertoire for analyzing publicly released Epstein documents.
-
-> **Placeholder:** Update repository name, owner, license, and contact details before publishing to GitHub.
+A streamlined, source-grounded, pull-request-reviewed knowledge base and CLI tool repertoire for analyzing publicly released Epstein documents (Epstein Files Transparency Act / related court and agency disclosures).
 
 ## Principles
 
@@ -49,6 +47,15 @@ python3 -I tools/new_entry.py fact --id FACT-EXAMPLE-0001 --source-id SRC-EXAMPL
 | `tools/` | Standard-library CLI tools (see [`tools/README.md`](tools/README.md)) |
 | `tests/` | `unittest` test suite for all tools and validation rules |
 
+## Open-Data Research Principle
+
+When cross-referencing locations, architecture, timelines, or public records (inspired by open-source geolocation research), prefer **open, legally reusable sources and APIs** such as OpenStreetMap (Nominatim / Overpass with proper `User-Agent` and rate limits), Wikimedia Commons, and official government portals. Do **not** scrape restricted services (e.g., Google Maps) or use facial recognition / unredaction techniques.
+
 ## License
 
-TBD — choose a license (e.g., MIT, Apache-2.0, CC-BY-4.0 for data) before publishing.
+Dual-licensed:
+
+- **Code, tools, tests, and workflows** (`tools/`, `tests/`, `.github/`): [Apache License 2.0](LICENSE)
+- **Curated metadata, facts, hypotheses, schemas, and documentation** (`sources/`, `facts/`, `hypotheses/`, `schemas/`, `docs/`): [CC BY 4.0](LICENSE-DATA)
+
+Original government/court documents referenced in `sources/` remain governed by their own status (typically US public domain) and are **not** stored in this repository. Content is provided **without warranty**; see [POLICY.md](POLICY.md).

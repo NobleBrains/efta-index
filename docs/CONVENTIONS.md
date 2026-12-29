@@ -4,7 +4,7 @@
 
 Only the following top-level paths are allowed (enforced by `tools/check_conventions.py`):
 
-- `README.md`, `AGENTS.md`, `POLICY.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`
+- `README.md`, `AGENTS.md`, `POLICY.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`, `LICENSE-DATA`
 - `.gitignore`, `.gitattributes`, `.github/`
 - `docs/` — project documentation
 - `schemas/` — JSON Schemas (`source`, `fact`, `hypothesis`)
@@ -58,6 +58,12 @@ Use Conventional Commits:
 - `test:` — tests only
 - `chore:` — maintenance / CI
 - `revert:` — reverting a prior commit
+
+## Open-Data & External Tools Policy
+
+- Prefer open, legally permitted data sources and APIs (e.g., OpenStreetMap Nominatim/Overpass with descriptive `User-Agent` and polite rate limits, Wikimedia Commons, official court/agency indexes).
+- Do not scrape restricted proprietary platforms (such as Google Maps) or circumvent anti-bot/CAPTCHA gates.
+- Do not commit cached API responses or raw images/PDFs; store only structured, reproducible queries/references and verifiable results.
 
 ## Adding New Tools
 

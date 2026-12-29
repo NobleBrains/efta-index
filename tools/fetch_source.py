@@ -15,7 +15,7 @@ import urllib.request
 from pathlib import Path
 
 SRC_ID_RE = re.compile(r"^SRC-[A-Z0-9-]+$")
-DEFAULT_CACHE = Path.home() / ".cache" / "epstein-files-kb" / "sources"
+DEFAULT_CACHE = Path.home() / ".cache" / "efta-index" / "sources"
 MAX_DOWNLOAD_BYTES = 200 * 1024 * 1024
 
 
@@ -53,7 +53,7 @@ def fetch_and_hash(
     total = 0
     content_type = "application/octet-stream"
 
-    req = urllib.request.Request(url, headers={"User-Agent": "epstein-files-kb-fetch/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "efta-index-fetch/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             final_url = resp.geturl()

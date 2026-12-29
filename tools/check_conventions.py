@@ -20,6 +20,7 @@ ALLOWED_ROOT_FILES = {
     "CONTRIBUTING.md",
     "SECURITY.md",
     "LICENSE",
+    "LICENSE-DATA",
     ".gitignore",
     ".gitattributes",
 }
@@ -77,6 +78,7 @@ ALLOWED_EXACT_NAMES = {
     ".gitkeep",
     "CODEOWNERS",
     "LICENSE",
+    "LICENSE-DATA",
 }
 
 ALLOWED_FILE_EXTENSIONS = {

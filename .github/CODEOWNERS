@@ -1,13 +1,13 @@
-# PLACEHOLDER: replace with at least two real human GitHub handles with write access
-# before enabling "Require review from Code Owners" with an empty bypass list.
-# Note: an author cannot approve their own PR, so a sole Code Owner blocks themselves.
+# Set to @NobleBrains for now. Before enabling "Require review from Code Owners"
+# with an empty bypass list on GitHub, add a SECOND human maintainer with write access
+# (an author cannot approve their own PR, so a sole Code Owner blocks themselves).
 
-*               @REPLACE_OWNER @REPLACE_CO_MAINTAINER
-/facts/         @REPLACE_OWNER @REPLACE_CO_MAINTAINER
-/hypotheses/    @REPLACE_OWNER @REPLACE_CO_MAINTAINER
-/sources/       @REPLACE_OWNER @REPLACE_CO_MAINTAINER
-/schemas/       @REPLACE_OWNER @REPLACE_CO_MAINTAINER
-/tools/         @REPLACE_OWNER @REPLACE_CO_MAINTAINER
-/.github/       @REPLACE_OWNER @REPLACE_CO_MAINTAINER
-/POLICY.md      @REPLACE_OWNER @REPLACE_CO_MAINTAINER
-/AGENTS.md      @REPLACE_OWNER @REPLACE_CO_MAINTAINER
+*               @NobleBrains
+/facts/         @NobleBrains
+/hypotheses/    @NobleBrains
+/sources/       @NobleBrains
+/schemas/       @NobleBrains
+/tools/         @NobleBrains
+/.github/       @NobleBrains
+/POLICY.md      @NobleBrains
+/AGENTS.md      @NobleBrains
