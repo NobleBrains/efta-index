@@ -71,16 +71,21 @@ SCHEMA_DIRS = {
     "hypotheses": "hypothesis.schema.json",
 }
 
-TEXT_EXTENSIONS = {
+ALLOWED_EXACT_NAMES = {
+    ".gitignore",
+    ".gitattributes",
+    ".gitkeep",
+    "CODEOWNERS",
+    "LICENSE",
+}
+
+ALLOWED_FILE_EXTENSIONS = {
     ".md",
     ".json",
     ".py",
     ".yml",
     ".yaml",
     ".txt",
-    ".csv",
-    ".tsv",
-    ".toml",
 }
 
 EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b")
@@ -195,21 +200,71 @@ def load_schemas(repo: Path) -> dict[str, dict[str, Any]]:
     return schemas
 
 
-def scan_pii(rel_path: str, text: str) -> list[str]:
-    if rel_path.startswith("tests/"):
-        return []
+def _iter_json_strings(value: Any):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, list):
+        for item in value:
+            yield from _iter_json_strings(item)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            if isinstance(key, str):
+                yield key
+            yield from _iter_json_strings(item)
+
+
+def _scan_text_lines(rel_path: str, text: str, label_suffix: str = "") -> list[str]:
     errors: list[str] = []
     for line_no, line in enumerate(text.splitlines(), start=1):
         for match in EMAIL_RE.finditer(line):
             domain = match.group(1).lower()
             if domain not in ALLOWED_EMAIL_DOMAINS:
-                errors.append(f"{rel_path}:{line_no}: PII pattern detected (email) — value redacted")
+                errors.append(
+                    f"{rel_path}:{line_no}: PII pattern detected (email{label_suffix}) — value redacted"
+                )
                 break
         if SSN_RE.search(line):
-            errors.append(f"{rel_path}:{line_no}: PII pattern detected (us-ssn) — value redacted")
+            errors.append(
+                f"{rel_path}:{line_no}: PII pattern detected (us-ssn{label_suffix}) — value redacted"
+            )
         if PHONE_RE.search(line):
-            errors.append(f"{rel_path}:{line_no}: PII pattern detected (phone) — value redacted")
+            errors.append(
+                f"{rel_path}:{line_no}: PII pattern detected (phone{label_suffix}) — value redacted"
+            )
     return errors
+
+
+def scan_pii(rel_path: str, text: str) -> list[str]:
+    errors = _scan_text_lines(rel_path, text)
+    if Path(rel_path).suffix.lower() == ".json":
+        try:
+            parsed = json.loads(text)
+        except json.JSONDecodeError:
+            return errors
+        seen = set(errors)
+        for s in _iter_json_strings(parsed):
+            for err in _scan_text_lines(rel_path, s, label_suffix="/json-decoded"):
+                base_err = err.replace("/json-decoded", "")
+                if base_err not in seen and err not in seen:
+                    errors.append(err)
+                    seen.add(err)
+    return errors
+
+
+def check_file_content_safety(rel_path: str, raw: bytes) -> tuple[list[str], str | None]:
+    errors: list[str] = []
+    if raw.startswith(b"%PDF-"):
+        errors.append(f"{rel_path}: PDF file content detected (disallowed even when renamed)")
+        return errors, None
+    if b"\x00" in raw:
+        errors.append(f"{rel_path}: binary/NUL byte detected (only UTF-8 text files allowed)")
+        return errors, None
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        errors.append(f"{rel_path}: invalid UTF-8 encoding (only UTF-8 text files allowed)")
+        return errors, None
+    return errors, text
 
 
 def check_path_policy(rel_path: str, size_bytes: int) -> list[str]:
@@ -218,6 +273,7 @@ def check_path_policy(rel_path: str, size_bytes: int) -> list[str]:
     if not parts:
         return errors
     top = parts[0]
+    name = parts[-1]
     if len(parts) == 1:
         if top not in ALLOWED_ROOT_FILES:
             errors.append(f"{rel_path}: disallowed root file")
@@ -225,10 +281,16 @@ def check_path_policy(rel_path: str, size_bytes: int) -> list[str]:
         if top not in ALLOWED_ROOT_DIRS:
             errors.append(f"{rel_path}: disallowed top-level directory '{top}'")
     lower = rel_path.lower()
+    matched_forbidden = False
     for ext in FORBIDDEN_EXTENSIONS:
         if lower.endswith(ext):
             errors.append(f"{rel_path}: forbidden raw/media/binary file extension '{ext}'")
+            matched_forbidden = True
             break
+    if not matched_forbidden and name not in ALLOWED_EXACT_NAMES:
+        suffix = Path(name).suffix.lower()
+        if suffix not in ALLOWED_FILE_EXTENSIONS:
+            errors.append(f"{rel_path}: disallowed file extension '{suffix or '(none)'}'")
     if size_bytes > MAX_FILE_BYTES:
         errors.append(f"{rel_path}: file size {size_bytes} bytes exceeds limit {MAX_FILE_BYTES}")
     return errors
@@ -293,7 +355,7 @@ def check_cross_refs(
 
 def check_commits(repo: Path, base: str, head: str) -> list[str]:
     errors: list[str] = []
-    output = run_git(repo, ["log", "--format=%H %s", f"{base}..{head}"])
+    output = run_git(repo, ["log", "--no-merges", "--format=%H %s", f"{base}..{head}"])
     assert isinstance(output, str)
     for line in output.splitlines():
         if not line.strip():
@@ -304,13 +366,30 @@ def check_commits(repo: Path, base: str, head: str) -> list[str]:
     return errors
 
 
+def _strip_html_comments(text: str) -> str:
+    return re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL).strip()
+
+
+def _extract_section(body: str, heading: str) -> str | None:
+    pattern = re.compile(rf"^{re.escape(heading)}\s*$(.*?)(?=^### |\Z)", re.MULTILINE | re.DOTALL)
+    match = pattern.search(body)
+    if not match:
+        return None
+    return _strip_html_comments(match.group(1))
+
+
 def check_pr_body(pr_body_file: Path) -> list[str]:
     errors: list[str] = []
     body = pr_body_file.read_text(encoding="utf-8")
     for marker in REQUIRED_PR_BODY_MARKERS:
         if marker not in body:
             errors.append(f"PR body: missing required section/field '{marker}'")
-    ai_match = re.search(r"AI-assisted:\s*(yes|no)\b", body, re.IGNORECASE)
+    for heading in ("### What", "### Evidence / Rationale", "### Tested"):
+        content = _extract_section(body, heading)
+        if content is not None and not content:
+            errors.append(f"PR body: section '{heading}' must not be empty")
+    body_no_comments = _strip_html_comments(body)
+    ai_match = re.search(r"AI-assisted:\s*(yes|no)\b", body_no_comments, re.IGNORECASE)
     if not ai_match:
         errors.append("PR body: 'AI-assisted:' must explicitly state 'yes' or 'no'")
     return errors
@@ -325,7 +404,8 @@ def collect_working_tree_files(repo: Path) -> list[str]:
         for entry in blob.split(b"\x00"):
             if entry:
                 rel = entry.decode("utf-8", errors="surrogateescape")
-                if (repo / rel).is_file():
+                full = repo / rel
+                if full.is_symlink() or full.is_file():
                     paths.add(rel)
     return sorted(paths)
 
@@ -338,15 +418,20 @@ def check_working_tree(repo: Path) -> list[str]:
     records: list[tuple[str, str, dict[str, Any]]] = []
     for rel in files:
         full = repo / rel
+        if full.is_symlink():
+            errors.append(f"{rel}: symlinks are disallowed")
+            continue
         raw = full.read_bytes()
         errors.extend(check_path_policy(rel, len(raw)))
+        content_errors, text = check_file_content_safety(rel, raw)
+        errors.extend(content_errors)
+        if text is None:
+            continue
         rec_errors, folder, data = check_record_and_load(rel, raw, schemas)
         errors.extend(rec_errors)
         if folder and data is not None:
             records.append((rel, folder, data))
-        if Path(rel).suffix.lower() in TEXT_EXTENSIONS:
-            text = raw.decode("utf-8", errors="replace")
-            errors.extend(scan_pii(rel, text))
+        errors.extend(scan_pii(rel, text))
     errors.extend(check_cross_refs(all_paths, records))
     return errors
 
@@ -358,9 +443,18 @@ def check_git_range(repo: Path, base: str, head: str, check_commit_msgs: bool = 
     assert isinstance(merge_base_raw, str)
     merge_base = merge_base_raw.strip()
     changed_raw = run_git(repo, ["diff", "--name-status", "-z", merge_base, head], binary=True)
-    tree_raw = run_git(repo, ["ls-tree", "-r", "--name-only", "-z", head], binary=True)
+    tree_raw = run_git(repo, ["ls-tree", "-r", "-z", head], binary=True)
     assert isinstance(changed_raw, bytes) and isinstance(tree_raw, bytes)
-    all_paths = {p.decode("utf-8", errors="surrogateescape") for p in tree_raw.split(b"\x00") if p}
+    all_paths: set[str] = set()
+    symlink_paths: set[str] = set()
+    for entry in tree_raw.split(b"\x00"):
+        if not entry:
+            continue
+        meta, path_b = entry.split(b"\t", 1)
+        rel = path_b.decode("utf-8", errors="surrogateescape")
+        all_paths.add(rel)
+        if meta.split(b" ", 1)[0] == b"120000":
+            symlink_paths.add(rel)
 
     tokens = [t.decode("utf-8", errors="surrogateescape") for t in changed_raw.split(b"\x00") if t]
     changed_files: list[str] = []
@@ -390,16 +484,22 @@ def check_git_range(repo: Path, base: str, head: str, check_commit_msgs: bool = 
     checked_set: set[str] = set()
 
     for rel in sorted(set(changed_files)):
+        if rel in symlink_paths:
+            errors.append(f"{rel}: symlinks are disallowed")
+            continue
         raw = run_git(repo, ["show", f"{head}:{rel}"], binary=True)
         assert isinstance(raw, bytes)
         errors.extend(check_path_policy(rel, len(raw)))
+        content_errors, text = check_file_content_safety(rel, raw)
+        errors.extend(content_errors)
+        if text is None:
+            continue
         rec_errors, folder, data = check_record_and_load(rel, raw, schemas)
         errors.extend(rec_errors)
         if folder and data is not None:
             records_to_check.append((rel, folder, data))
             checked_set.add(rel)
-        if Path(rel).suffix.lower() in TEXT_EXTENSIONS:
-            errors.extend(scan_pii(rel, raw.decode("utf-8", errors="replace")))
+        errors.extend(scan_pii(rel, text))
 
     if deleted_sources_or_facts:
         for rel in sorted(all_paths):

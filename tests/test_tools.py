@@ -22,12 +22,15 @@ import new_entry as ne  # noqa: E402
 
 
 class _BytesHandler(http.server.BaseHTTPRequestHandler):
-    payload = b"synthetic-primary-source-bytes"
+    payload = b"%PDF-1.7\nsynthetic-primary-source-bytes"
+    content_type = "application/pdf"
+    advertised_length: int | None = None
 
     def do_GET(self) -> None:  # noqa: N802
         self.send_response(200)
-        self.send_header("Content-Type", "application/pdf")
-        self.send_header("Content-Length", str(len(self.payload)))
+        self.send_header("Content-Type", self.content_type)
+        length = self.advertised_length if self.advertised_length is not None else len(self.payload)
+        self.send_header("Content-Length", str(length))
         self.end_headers()
         self.wfile.write(self.payload)
 
@@ -36,6 +39,18 @@ class _BytesHandler(http.server.BaseHTTPRequestHandler):
 
 
 class TestFetchSourceAndNewEntry(unittest.TestCase):
+    def _serve(self, payload: bytes, content_type: str = "application/pdf", advertised_length: int | None = None):
+        class Handler(_BytesHandler):
+            pass
+
+        Handler.payload = payload
+        Handler.content_type = content_type
+        Handler.advertised_length = advertised_length
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        return server
+
     def test_refuses_destination_inside_git_repo(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             repo = Path(tmpdir) / "repo"
@@ -54,10 +69,9 @@ class TestFetchSourceAndNewEntry(unittest.TestCase):
                 fs.fetch_and_hash("http://example.org/doc.pdf", Path(tmpdir) / "doc.pdf")
 
     def test_downloads_outside_git_and_hashes_correctly(self) -> None:
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _BytesHandler)
+        payload = b"%PDF-1.7\nsynthetic-primary-source-bytes"
+        server = self._serve(payload, content_type="application/pdf")
         port = server.server_address[1]
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
-        thread.start()
         try:
             with tempfile.TemporaryDirectory() as tmpdir:
                 dest = Path(tmpdir) / "SRC-SYNTH-0001.pdf"
@@ -66,11 +80,48 @@ class TestFetchSourceAndNewEntry(unittest.TestCase):
                     dest,
                     allow_loopback_http=True,
                 )
-                expected = hashlib.sha256(_BytesHandler.payload).hexdigest()
+                expected = hashlib.sha256(payload).hexdigest()
                 self.assertEqual(sha, expected)
-                self.assertEqual(size, len(_BytesHandler.payload))
+                self.assertEqual(size, len(payload))
                 self.assertEqual(media_type, "application/pdf")
                 self.assertTrue(dest.exists())
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_rejects_html_gate_page_served_for_pdf_url(self) -> None:
+        server = self._serve(b"<!doctype html><html>age gate</html>", content_type="text/html")
+        port = server.server_address[1]
+        try:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                dest = Path(tmpdir) / "SRC-SYNTH-0002.pdf"
+                with self.assertRaises(ValueError) as ctx:
+                    fs.fetch_and_hash(
+                        f"http://127.0.0.1:{port}/file.pdf",
+                        dest,
+                        allow_loopback_http=True,
+                    )
+                self.assertIn("%PDF-", str(ctx.exception))
+                self.assertFalse(dest.exists())
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_rejects_truncated_download_mismatching_content_length(self) -> None:
+        payload = b"%PDF-1.7\nshort"
+        server = self._serve(payload, content_type="application/pdf", advertised_length=len(payload) + 50)
+        port = server.server_address[1]
+        try:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                dest = Path(tmpdir) / "SRC-SYNTH-0003.pdf"
+                with self.assertRaises(ValueError) as ctx:
+                    fs.fetch_and_hash(
+                        f"http://127.0.0.1:{port}/file.pdf",
+                        dest,
+                        allow_loopback_http=True,
+                    )
+                self.assertIn("Incomplete download", str(ctx.exception))
+                self.assertFalse(dest.exists())
         finally:
             server.shutdown()
             server.server_close()

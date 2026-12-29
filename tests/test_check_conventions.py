@@ -172,9 +172,9 @@ class TestCheckConventions(unittest.TestCase):
     def test_rejects_pii_without_echoing_sensitive_values(self) -> None:
         tmp, root = self._make_temp_repo()
         with tmp:
-            secret_email = "private.person@gmail.com"
-            secret_ssn = "123-45-6789"
-            secret_phone = "(212) 555-0199"
+            secret_email = "private.person" + "@" + "gmail.com"
+            secret_ssn = "-".join(["123", "45", "6789"])
+            secret_phone = "(212) " + "555" + "-0199"
             (root / "docs" / "leak.md").write_text(
                 f"Email: {secret_email}\nSSN: {secret_ssn}\nPhone: {secret_phone}\n",
                 encoding="utf-8",
@@ -187,6 +187,87 @@ class TestCheckConventions(unittest.TestCase):
             self.assertNotIn(secret_email, joined)
             self.assertNotIn(secret_ssn, joined)
             self.assertNotIn(secret_phone, joined)
+
+    def test_rejects_pii_in_decoded_json_strings_and_unicode_escape(self) -> None:
+        tmp, root = self._make_temp_repo()
+        with tmp:
+            escaped_email = "hidden" + "\\u0040" + "gmail.com"
+            plain_email = "hidden" + "@" + "gmail.com"
+            phone = "-".join(["212", "555", "0100"])
+            raw_json = (
+                '{\n'
+                '  "id": "FACT-SYNTH-0001",\n'
+                '  "source_id": "SRC-SYNTH-0001",\n'
+                '  "location": "page 1",\n'
+                f'  "statement": "Contact:\\n{phone} and {escaped_email}",\n'
+                f'  "quote": "Tel:\\n{phone}",\n'
+                '  "confidence": "low",\n'
+                '  "status": "unverified",\n'
+                '  "tags": ["synthetic"]\n'
+                '}\n'
+            )
+            self._write_json(root / "sources" / "SRC-SYNTH-0001.json", valid_source())
+            (root / "facts" / "FACT-SYNTH-0001.json").write_text(raw_json, encoding="utf-8")
+            errors = cc.check_working_tree(root)
+            joined = "\n".join(errors)
+            self.assertIn("phone/json-decoded", joined)
+            self.assertIn("email/json-decoded", joined)
+            self.assertNotIn(phone, joined)
+            self.assertNotIn(plain_email, joined)
+
+    def test_rejects_disallowed_extensions_renamed_pdf_nul_and_symlinks(self) -> None:
+        tmp, root = self._make_temp_repo()
+        with tmp:
+            (root / "docs" / "note.docx").write_text("pretend docx\n", encoding="utf-8")
+            (root / "docs" / "mail.eml").write_text("From: nobody\n", encoding="utf-8")
+            (root / "docs" / "page.html").write_text("<p>hi</p>\n", encoding="utf-8")
+            (root / "docs" / "noext").write_text("no extension\n", encoding="utf-8")
+            (root / "docs" / "renamed.txt").write_bytes(b"%PDF-1.7\nfake")
+            (root / "docs" / "binary.txt").write_bytes(b"abc\x00def")
+            (root / "docs" / "link.md").symlink_to(root / "README.md")
+            errors = cc.check_working_tree(root)
+            joined = "\n".join(errors)
+            self.assertIn("note.docx", joined)
+            self.assertIn("mail.eml", joined)
+            self.assertIn("page.html", joined)
+            self.assertIn("noext", joined)
+            self.assertIn("PDF file content detected", joined)
+            self.assertIn("binary/NUL byte", joined)
+            self.assertIn("symlinks are disallowed", joined)
+
+    def test_merge_commits_do_not_break_commit_check(self) -> None:
+        tmp, root = self._make_temp_repo()
+        with tmp:
+            self._write_json(root / "sources" / "SRC-SYNTH-0001.json", valid_source())
+            subprocess.run(["git", "-C", str(root), "add", "."], check=True, capture_output=True)
+            subprocess.run(
+                ["git", "-C", str(root), "commit", "-m", "data: add base source"],
+                check=True,
+                capture_output=True,
+            )
+            subprocess.run(["git", "-C", str(root), "checkout", "-b", "branch-pr"], check=True, capture_output=True)
+            self._write_json(root / "facts" / "FACT-SYNTH-0001.json", valid_fact())
+            subprocess.run(["git", "-C", str(root), "add", "."], check=True, capture_output=True)
+            subprocess.run(
+                ["git", "-C", str(root), "commit", "-m", "data: add fact"],
+                check=True,
+                capture_output=True,
+            )
+            subprocess.run(["git", "-C", str(root), "checkout", "main"], check=True, capture_output=True)
+            (root / "docs" / "update.md").write_text("main update\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", "."], check=True, capture_output=True)
+            subprocess.run(
+                ["git", "-C", str(root), "commit", "-m", "docs: update main"],
+                check=True,
+                capture_output=True,
+            )
+            subprocess.run(["git", "-C", str(root), "checkout", "branch-pr"], check=True, capture_output=True)
+            subprocess.run(
+                ["git", "-C", str(root), "merge", "--no-ff", "main", "-m", "Merge branch 'main' into branch-pr"],
+                check=True,
+                capture_output=True,
+            )
+            self.assertEqual(cc.check_git_range(root, "main", "branch-pr", check_commit_msgs=True), [])
 
     def test_git_range_mode_without_checkout_and_deletion_check(self) -> None:
         tmp, root = self._make_temp_repo()
@@ -243,11 +324,33 @@ class TestCheckConventions(unittest.TestCase):
     def test_pr_body_check(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             body_path = Path(tmpdir) / "body.md"
-            body_path.write_text((REPO_ROOT / ".github" / "pull_request_template.md").read_text(encoding="utf-8"), encoding="utf-8")
+            template = (REPO_ROOT / ".github" / "pull_request_template.md").read_text(encoding="utf-8")
+            body_path.write_text(template, encoding="utf-8")
             errors = cc.check_pr_body(body_path)
             self.assertTrue(any("AI-assisted:" in e for e in errors), errors)
+            self.assertTrue(any("### What" in e for e in errors), errors)
+            self.assertTrue(any("### Evidence / Rationale" in e for e in errors), errors)
+            self.assertTrue(any("### Tested" in e for e in errors), errors)
 
-            filled = body_path.read_text(encoding="utf-8").replace("AI-assisted: <!-- yes / no -->", "AI-assisted: yes")
+            # Just ticking AI-assisted without filling sections must still fail.
+            only_ai = template.replace("AI-assisted: <!-- yes / no -->", "AI-assisted: yes")
+            body_path.write_text(only_ai, encoding="utf-8")
+            errors_only_ai = cc.check_pr_body(body_path)
+            self.assertTrue(any("### What" in e for e in errors_only_ai), errors_only_ai)
+            self.assertTrue(any("### Evidence / Rationale" in e for e in errors_only_ai), errors_only_ai)
+            self.assertTrue(any("### Tested" in e for e in errors_only_ai), errors_only_ai)
+
+            filled = (
+                only_ai.replace("### What\n<!-- Summarize the single topic of this PR. -->", "### What\nAdd synthetic test.")
+                .replace(
+                    "### Evidence / Rationale\n<!-- Cite source IDs (SRC-...), page/section, or technical reasoning. Do not make accusations. -->",
+                    "### Evidence / Rationale\nSource SRC-SYNTH-0001 page 1.",
+                )
+                .replace(
+                    "### Tested\n<!-- Commands run locally (e.g., check_conventions.py --working-tree, unittest). -->",
+                    "### Tested\nRan unittest and check_conventions.py.",
+                )
+            )
             body_path.write_text(filled, encoding="utf-8")
             self.assertEqual(cc.check_pr_body(body_path), [])
 

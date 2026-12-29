@@ -56,13 +56,24 @@ def fetch_and_hash(
     req = urllib.request.Request(url, headers={"User-Agent": "epstein-files-kb-fetch/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            validate_url(resp.geturl(), allow_loopback_http=allow_loopback_http)
-            content_type = resp.headers.get("Content-Type", content_type).split(";", 1)[0].strip()
+            final_url = resp.geturl()
+            validate_url(final_url, allow_loopback_http=allow_loopback_http)
+            content_type = resp.headers.get("Content-Type", content_type).split(";", 1)[0].strip().lower()
+            content_length_hdr = resp.headers.get("Content-Length")
+            expected_length: int | None = None
+            if content_length_hdr is not None:
+                try:
+                    expected_length = int(content_length_hdr.strip())
+                except ValueError:
+                    expected_length = None
+            first_bytes = b""
             with tmp_path.open("wb") as out:
                 while True:
                     chunk = resp.read(65536)
                     if not chunk:
                         break
+                    if len(first_bytes) < 5:
+                        first_bytes += chunk[: 5 - len(first_bytes)]
                     total += len(chunk)
                     if total > MAX_DOWNLOAD_BYTES:
                         raise ValueError(f"Download exceeds safety cap ({MAX_DOWNLOAD_BYTES} bytes)")
@@ -70,6 +81,18 @@ def fetch_and_hash(
                     out.write(chunk)
         if total == 0:
             raise ValueError("Downloaded file is empty (0 bytes)")
+        if expected_length is not None and total != expected_length:
+            raise ValueError(
+                f"Incomplete download: received {total} bytes, expected Content-Length {expected_length}"
+            )
+        expects_pdf = (
+            urllib.parse.urlparse(final_url).path.lower().endswith(".pdf")
+            or content_type == "application/pdf"
+        )
+        if expects_pdf and not first_bytes.startswith(b"%PDF-"):
+            raise ValueError(
+                "Expected a PDF (%PDF- header) but received different content (possible gate/HTML page)"
+            )
         os.replace(tmp_path, dest_path)
     except Exception:
         if tmp_path.exists():
