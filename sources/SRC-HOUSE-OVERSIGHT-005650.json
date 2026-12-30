@@ -1,0 +1,19 @@
+{
+  "id": "SRC-HOUSE-OVERSIGHT-005650",
+  "nickname": "december-2006-manifest-outbound",
+  "title": "Passenger manifest for aircraft N908JE, trip 414",
+  "publisher": "U.S. House Committee on Oversight and Government Reform",
+  "document_ref": "HOUSE_OVERSIGHT_005650",
+  "document_type": "index-or-manifest",
+  "media_kind": "document",
+  "url": "https://www.dropbox.com/scl/fo/0v5e8o2ahrk1yf99ez3nc/AHYrycepICABOHbp5OrLJ00/Batch%203/HOUSE_OVERSIGHT_004/IMAGES/0002/HOUSE_OVERSIGHT_005650.jpg?rlkey=g7yti0a3tl2uykt4atjtdy2v2&dl=1",
+  "archive_urls": [],
+  "retrieved_at": "2026-12-30",
+  "sha256": "f9c3c9dc749280007a4bf9551409c32544be090c00ac5164f4a3bb9939edd904",
+  "size_bytes": 1221640,
+  "media_type": "image/jpeg",
+  "page_count": 1,
+  "redaction_status": "partial",
+  "status": "unverified",
+  "notes": "Scan of one paper form, page of a 58-page document in the committee's 'Batch 3' folder, linked from https://oversight.house.gov/release/oversight-committee-releases-acosta-transcript/. The passenger list is partly redacted; no passenger other than Jeffrey Epstein is transcribed."
+}
