@@ -6,8 +6,17 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
+
+# Same patterns as the "id" property in schemas/<kind>.schema.json.
+ID_PATTERNS = {
+    "source": "SRC-[A-Z0-9-]+",
+    "analysis": "ANA-[A-Z0-9-]+",
+    "fact": "FACT-[A-Z0-9-]+",
+    "hypothesis": "HYP-[A-Z0-9-]+",
+}
 
 
 def make_skeleton(kind: str, entry_id: str, source_id: str | None = None) -> dict[str, object]:
@@ -82,6 +91,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--source-id", help="Referenced SRC-... ID (for facts/analyses)")
     parser.add_argument("--write", action="store_true", help="Write directly to <kind_dir>/<id>.json")
     args = parser.parse_args(argv)
+
+    for flag, value, pattern in (
+        ("--id", args.entry_id, ID_PATTERNS[args.kind]),
+        ("--source-id", args.source_id, ID_PATTERNS["source"]),
+    ):
+        if value is not None and not re.fullmatch(pattern, value):
+            print(f"ERROR: invalid {flag} {value!r} (expected {pattern})", file=sys.stderr)
+            return 1
 
     data = make_skeleton(args.kind, args.entry_id, args.source_id)
     rendered = json.dumps(data, indent=2) + "\n"

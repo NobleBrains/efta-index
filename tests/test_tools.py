@@ -3,8 +3,11 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import http.server
+import io
+import json
 import subprocess
 import sys
 import tempfile
@@ -213,6 +216,48 @@ class TestFetchSourceAndNewEntry(unittest.TestCase):
         self.assertIn("evidence", fact)
         self.assertIn("falsification_criteria", hyp)
         self.assertIn("counter_evidence", hyp)
+
+    def _run_new_entry(self, *args: str) -> tuple[int, str, str]:
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = ne.main(list(args))
+        return code, out.getvalue(), err.getvalue()
+
+    def test_new_entry_rejects_invalid_ids_without_writing(self) -> None:
+        cases = [
+            ("fact", "--id", "SRC-SYNTH-0001"),
+            ("source", "--id", "src-synth-0001"),
+            ("analysis", "--id", "ANA-"),
+            ("hypothesis", "--id", "HYP-../../HYP-SYNTH"),
+            ("source", "--id", "SRC-SYNTH-0001\n"),
+            ("fact", "--id", "FACT-SYNTH-0001", "--source-id", "SYNTH-0001"),
+        ]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir) / "repo"
+            for folder in ("tools", "sources", "analyses", "facts", "hypotheses"):
+                (root / folder).mkdir(parents=True)
+            original = ne.__file__
+            ne.__file__ = str(root / "tools" / "new_entry.py")
+            try:
+                for case in cases:
+                    with self.subTest(case=case):
+                        code, out, err = self._run_new_entry(*case, "--write")
+                        self.assertEqual(code, 1)
+                        self.assertEqual(out, "")
+                        self.assertIn("ERROR: invalid --", err)
+                self.assertEqual([p for p in Path(tmpdir).rglob("*") if p.is_file()], [])
+
+                code, _, err = self._run_new_entry("fact", "--id", "FACT-SYNTH-0001", "--write")
+                self.assertEqual(code, 0, err)
+                self.assertTrue((root / "facts" / "FACT-SYNTH-0001.json").is_file())
+            finally:
+                ne.__file__ = original
+
+    def test_new_entry_id_patterns_match_schemas(self) -> None:
+        for kind in ("source", "analysis", "fact", "hypothesis"):
+            with self.subTest(kind=kind):
+                data = json.loads((REPO_ROOT / "schemas" / f"{kind}.schema.json").read_text(encoding="utf-8"))
+                self.assertEqual(data["properties"]["id"]["pattern"], f"^{ne.ID_PATTERNS[kind]}$")
 
 
 if __name__ == "__main__":
