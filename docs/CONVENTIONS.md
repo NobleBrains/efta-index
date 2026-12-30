@@ -33,6 +33,7 @@ Every record file is named `<id>.json` and its filename stem must exactly match 
 - Every `fact.source_id` must exist as `sources/<source_id>.json` (already in `main` or added in the same PR), and optional `fact.analysis_id` must exist as `analyses/<analysis_id>.json`.
 - Every `analysis.source_ids[]` must exist in `sources/`, optional `derived_fact_ids[]` in `facts/`, optional `related_hypothesis_ids[]` in `hypotheses/`, and optional `tool_paths[]` in `tools/`.
 - Every ID in `hypothesis.supporting_fact_ids` / `contradicting_fact_ids` must exist in `facts/`, and optional `supporting_analysis_ids` / `contradicting_analysis_ids` must exist in `analyses/`.
+- Every `NICK-...` pseudonym used in a record must be registered under `recurring_nicknames` in `schemas/allowed_names.json` (already in `main` or added in the same PR).
 
 ## Evidence & Uncertainty
 

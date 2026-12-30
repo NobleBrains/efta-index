@@ -112,6 +112,8 @@ ALLOWED_COMMIT_EMAIL_EXACT = {
 }
 
 PLACEHOLDER_RE = re.compile(r"<[A-Z][A-Z0-9_ -]{2,}>|\bTBD\b|\bTODO\b|\bFIXME\b")
+ALLOWED_NAMES_PATH = "schemas/allowed_names.json"
+NICKNAME_RE = re.compile(r"(?<![A-Za-z0-9-])NICK-[A-Z0-9]+(?:-[A-Z0-9]+)*")
 SHELL_META_RE = re.compile(r"[;|&`><\r\n]|\$\(|\$\{")
 
 CONVENTIONAL_COMMIT_RE = re.compile(
@@ -349,7 +351,7 @@ def check_record_and_load(
     schemas: dict[str, dict[str, Any]],
 ) -> tuple[list[str], str | None, dict[str, Any] | None]:
     errors: list[str] = []
-    if rel_path == "schemas/allowed_names.json" and "allowed_names" in schemas:
+    if rel_path == ALLOWED_NAMES_PATH and "allowed_names" in schemas:
         try:
             data = json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -401,6 +403,24 @@ def check_record_and_load(
                     "is explicitly verified as 'other-redaction' or 'technical-reupload'"
                 )
     return errors, folder, data if isinstance(data, dict) else None
+
+
+def registered_nicknames(raw: bytes) -> set[str]:
+    """Read registered pseudonyms; malformed registries are reported by check_record_and_load."""
+    try:
+        entries = json.loads(raw.decode("utf-8"))["recurring_nicknames"]
+        return {entry["nickname"] for entry in entries}
+    except (UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError):
+        return set()
+
+
+def check_nicknames(rel_path: str, data: dict[str, Any], registered: set[str]) -> list[str]:
+    """POLICY.md section 2: pseudonyms used in records must be registered."""
+    used = {nick for text in _iter_json_strings(data) for nick in NICKNAME_RE.findall(text)}
+    return [
+        f"{rel_path}: pseudonym '{nick}' is not registered in {ALLOWED_NAMES_PATH}"
+        for nick in sorted(used - registered)
+    ]
 
 
 def check_cross_refs(
@@ -598,6 +618,8 @@ def check_working_tree(repo: Path) -> list[str]:
     errors: list[str] = []
     records: list[tuple[str, str, dict[str, Any]]] = []
     all_sources: list[tuple[str, dict[str, Any]]] = []
+    names_path = repo / ALLOWED_NAMES_PATH
+    nicknames = registered_nicknames(names_path.read_bytes()) if names_path.is_file() else set()
     for rel in files:
         full = repo / rel
         if full.is_symlink():
@@ -613,6 +635,7 @@ def check_working_tree(repo: Path) -> list[str]:
         errors.extend(rec_errors)
         if folder and data is not None:
             records.append((rel, folder, data))
+            errors.extend(check_nicknames(rel, data, nicknames))
             if folder == "sources":
                 all_sources.append((rel, data))
         errors.extend(scan_pii(rel, text))
@@ -673,6 +696,24 @@ def check_git_range(repo: Path, base: str, head: str, check_commit_msgs: bool = 
     records_to_check: list[tuple[str, str, dict[str, Any]]] = []
     checked_set: set[str] = set()
 
+    nicknames: set[str] = set()
+    if ALLOWED_NAMES_PATH in all_paths:
+        names_raw = run_git(repo, ["show", f"{head}:{ALLOWED_NAMES_PATH}"], binary=True)
+        assert isinstance(names_raw, bytes)
+        nicknames = registered_nicknames(names_raw)
+    if ALLOWED_NAMES_PATH in tokens:
+        # A registry change can orphan pseudonyms in records this range does not touch.
+        for rel in sorted(all_paths - set(changed_files)):
+            if rel.startswith(tuple(f"{folder}/" for folder in SCHEMA_DIRS)) and rel.endswith(".json"):
+                raw = run_git(repo, ["show", f"{head}:{rel}"], binary=True)
+                assert isinstance(raw, bytes)
+                try:
+                    data = json.loads(raw.decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    continue
+                if isinstance(data, dict):
+                    errors.extend(check_nicknames(rel, data, nicknames))
+
     for rel in sorted(set(changed_files)):
         if rel in symlink_paths:
             errors.append(f"{rel}: symlinks are disallowed")
@@ -689,6 +730,7 @@ def check_git_range(repo: Path, base: str, head: str, check_commit_msgs: bool = 
         if folder and data is not None:
             records_to_check.append((rel, folder, data))
             checked_set.add(rel)
+            errors.extend(check_nicknames(rel, data, nicknames))
         errors.extend(scan_pii(rel, text))
 
     all_sources: list[tuple[str, dict[str, Any]]] | None = None

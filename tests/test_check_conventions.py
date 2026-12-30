@@ -253,6 +253,69 @@ class TestCheckConventions(unittest.TestCase):
             self.assertIn("PII pattern detected (email)", errors)
             self.assertNotIn(leaked_email, errors)
 
+    def _register_nicknames(self, root: Path, *nicknames: str) -> None:
+        path = root / "schemas" / "allowed_names.json"
+        registry = json.loads(path.read_text(encoding="utf-8"))
+        registry["recurring_nicknames"] = [
+            {"nickname": nick, "role": "synthetic role", "notes": "Synthetic test entry."} for nick in nicknames
+        ]
+        self._write_json(path, registry)
+
+    def test_rejects_unregistered_pseudonyms_in_working_tree(self) -> None:
+        tmp, root = self._make_temp_repo()
+        with tmp:
+            self._register_nicknames(root, "NICK-SYNTH-PILOT")
+            self._write_json(root / "sources" / "SRC-SYNTH-0001.json", valid_source())
+            fact = valid_fact()
+            fact["statement"] = "The synthetic log lists NICK-SYNTH-PILOT, then NICK-SYNTH-PILOT-2 (see NICK-... rule)."
+            self._write_json(root / "facts" / "FACT-SYNTH-0001.json", fact)
+            errors = cc.check_working_tree(root)
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("facts/FACT-SYNTH-0001.json", errors[0])
+            self.assertIn("'NICK-SYNTH-PILOT-2'", errors[0])
+
+            self._register_nicknames(root, "NICK-SYNTH-PILOT", "NICK-SYNTH-PILOT-2")
+            self.assertEqual(cc.check_working_tree(root), [])
+
+    def test_git_range_reads_pseudonym_registry_from_head(self) -> None:
+        def git(*args: str) -> None:
+            subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
+
+        def commit(message: str) -> None:
+            git("add", "-A")
+            git("commit", "-m", message)
+
+        tmp, root = self._make_temp_repo()
+        with tmp:
+            self._write_json(root / "sources" / "SRC-SYNTH-0001.json", valid_source())
+            commit("data: add synthetic source")
+
+            git("checkout", "-b", "use-only")
+            fact = valid_fact()
+            fact["attribution"] = "NICK-SYNTH-PILOT"
+            self._write_json(root / "facts" / "FACT-SYNTH-0001.json", fact)
+            commit("data: add synthetic fact")
+            git("checkout", "main")
+            errors = cc.check_git_range(root, "main", "use-only")
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("'NICK-SYNTH-PILOT'", errors[0])
+
+            # Registering the pseudonym in the same PR is enough.
+            git("checkout", "-b", "use-and-register", "use-only")
+            self._register_nicknames(root, "NICK-SYNTH-PILOT")
+            commit("data: register synthetic pseudonym")
+            git("checkout", "main")
+            self.assertEqual(cc.check_git_range(root, "main", "use-and-register"), [])
+
+            # Dropping the entry later breaks a record that PR does not touch.
+            git("checkout", "-b", "unregister", "use-and-register")
+            self._register_nicknames(root)
+            commit("data: drop synthetic pseudonym")
+            git("checkout", "main")
+            errors = cc.check_git_range(root, "use-and-register", "unregister")
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("facts/FACT-SYNTH-0001.json", errors[0])
+
     def test_rejects_forbidden_extension(self) -> None:
         tmp, root = self._make_temp_repo()
         with tmp:
