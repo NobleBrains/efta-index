@@ -1,0 +1,19 @@
+{
+  "id": "SRC-HOUSE-OVERSIGHT-005778",
+  "nickname": "november-2005-manifest-antigua",
+  "title": "Passenger manifest for aircraft N908JE, trip 355",
+  "publisher": "U.S. House Committee on Oversight and Government Reform",
+  "document_ref": "HOUSE_OVERSIGHT_005778",
+  "document_type": "index-or-manifest",
+  "media_kind": "document",
+  "url": "https://www.dropbox.com/scl/fo/0v5e8o2ahrk1yf99ez3nc/AFNT15YMTlDBB_UDM1g2IT8/Batch%203/HOUSE_OVERSIGHT_004/IMAGES/0002/HOUSE_OVERSIGHT_005778.JPG?rlkey=g7yti0a3tl2uykt4atjtdy2v2&dl=1",
+  "archive_urls": [],
+  "retrieved_at": "2026-12-30",
+  "sha256": "d4cb6bea2a2b3e1bb63cf95f3a8a994de95380ccf9f14b205353ee3b9a328697",
+  "size_bytes": 1161960,
+  "media_type": "image/jpeg",
+  "page_count": 1,
+  "redaction_status": "partial",
+  "status": "unverified",
+  "notes": "Scan of one paper form in the committee's 'Batch 3' folder, linked from https://oversight.house.gov/release/oversight-committee-releases-acosta-transcript/. The passenger list is partly redacted; no passenger other than Jeffrey Epstein is transcribed."
+}

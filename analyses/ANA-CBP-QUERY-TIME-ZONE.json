@@ -1,0 +1,99 @@
+{
+  "id": "ANA-CBP-QUERY-TIME-ZONE",
+  "title": "Time zone of the query times in the CBP printout, tested against recorded and filed arrival times",
+  "source_ids": [
+    "SRC-EFTA02848586",
+    "SRC-HOUSE-OVERSIGHT-005778",
+    "SRC-HOUSE-OVERSIGHT-005649",
+    "SRC-HOUSE-OVERSIGHT-004522",
+    "SRC-HOUSE-OVERSIGHT-003956"
+  ],
+  "method": "cross-reference",
+  "scope": "Queries at site A511 whose date has an arrival of the same aircraft at TIST in a manifest or eAPIS form",
+  "tool_paths": [
+    "tools/time_offsets.py"
+  ],
+  "reproduction_command": "python3 -I tools/time_offsets.py --analysis analyses/ANA-CBP-QUERY-TIME-ZONE.json",
+  "findings_summary": "Seven queries at site A511 could be paired with an arrival of the same aircraft. Read as U.S. Eastern time, the queries lie between 8 minutes before and 26 minutes after the arrival, in winter and in summer. Read as St. Thomas time, the five winter queries lie 34 to 68 minutes before the arrival, while the two summer queries, when both zones agree, lie 17 and 26 minutes after it. On November 20, 2005 the reading as local time would put the query 12 minutes before the aircraft left Antigua. The manifest times are local: for trips 414 and 415, departure time, flight time and time zones give the written arrival times to the minute.",
+  "outcome": "confirmed",
+  "limitations": "Only two pairs fall in summer. Five arrival times come from forms filed before the flight. The pairs were chosen from queries that have a readable arrival; November 29, 2013 was left out because several arrival forms disagree. Queries at site A512 ('PRECL') were not used: they pair with departures, whose filed times scatter too widely to decide. Nothing here shows the zone of dates without time of day ('0000') or of other printouts.",
+  "metrics": {
+    "pairs": [
+      {
+        "date": "2005-11-20",
+        "arrival": "15:35",
+        "query": "14:47",
+        "arrival_source": "manifest",
+        "arrival_fact": "FACT-HOUSE-OVERSIGHT-005778-TRIP",
+        "query_fact": "FACT-EFTA02848586-P172-QUERY"
+      },
+      {
+        "date": "2006-12-23",
+        "arrival": "11:01",
+        "query": "10:18",
+        "arrival_source": "manifest",
+        "arrival_fact": "FACT-HOUSE-OVERSIGHT-005649-TRIP",
+        "query_fact": "FACT-EFTA02848586-P162-QUERY"
+      },
+      {
+        "date": "2011-01-07",
+        "arrival": "09:59",
+        "query": "09:25",
+        "arrival_source": "eAPIS",
+        "arrival_fact": "FACT-HOUSE-OVERSIGHT-004522-ARR-20110107",
+        "query_fact": "FACT-EFTA02848586-P347-QUERY"
+      },
+      {
+        "date": "2013-01-04",
+        "arrival": "17:59",
+        "query": "17:16",
+        "arrival_source": "eAPIS",
+        "arrival_fact": "FACT-HOUSE-OVERSIGHT-004522-ARR-20130104",
+        "query_fact": "FACT-EFTA02848586-P324-QUERY"
+      },
+      {
+        "date": "2013-04-14",
+        "arrival": "17:21",
+        "query": "17:47",
+        "arrival_source": "eAPIS",
+        "arrival_fact": "FACT-HOUSE-OVERSIGHT-003956-ARR-20130414",
+        "query_fact": "FACT-EFTA02848586-P323-QUERY"
+      },
+      {
+        "date": "2013-09-10",
+        "arrival": "18:36",
+        "query": "18:53",
+        "arrival_source": "eAPIS",
+        "arrival_fact": "FACT-HOUSE-OVERSIGHT-003956-ARR-20130910",
+        "query_fact": "FACT-EFTA02848586-P320-QUERY"
+      },
+      {
+        "date": "2013-11-14",
+        "arrival": "16:51",
+        "query": "15:43",
+        "arrival_source": "eAPIS",
+        "arrival_fact": "FACT-HOUSE-OVERSIGHT-003956-ARR-20131114",
+        "query_fact": "FACT-EFTA02848586-P314-QUERY"
+      }
+    ]
+  },
+  "derived_fact_ids": [
+    "FACT-HOUSE-OVERSIGHT-005778-TRIP",
+    "FACT-HOUSE-OVERSIGHT-005649-TRIP",
+    "FACT-HOUSE-OVERSIGHT-004522-ARR-20110107",
+    "FACT-HOUSE-OVERSIGHT-004522-ARR-20130104",
+    "FACT-HOUSE-OVERSIGHT-003956-ARR-20130414",
+    "FACT-HOUSE-OVERSIGHT-003956-ARR-20130910",
+    "FACT-HOUSE-OVERSIGHT-003956-ARR-20131114",
+    "FACT-EFTA02848586-P172-QUERY",
+    "FACT-EFTA02848586-P162-QUERY",
+    "FACT-EFTA02848586-P347-QUERY",
+    "FACT-EFTA02848586-P324-QUERY",
+    "FACT-EFTA02848586-P323-QUERY",
+    "FACT-EFTA02848586-P320-QUERY",
+    "FACT-EFTA02848586-P314-QUERY"
+  ],
+  "related_hypothesis_ids": [
+    "HYP-CBP-QUERY-TIMES-EASTERN"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "FACT-HOUSE-OVERSIGHT-005778-TRIP",
+  "source_id": "SRC-HOUSE-OVERSIGHT-005778",
+  "document_type": "index-or-manifest",
+  "attribution": "Passenger manifest form headed JEGE, INC., published by the U.S. House Committee on Oversight and Government Reform",
+  "evidence_type": "visual-observation",
+  "location": "HOUSE_OVERSIGHT_005778, single page",
+  "statement": "The manifest lists trip 355 of aircraft N908JE on November 20 from TAPA (Antigua) to TIST (St. Thomas), departing at 2:59 PM and arriving at 3:35 PM.",
+  "evidence": "11-20; FROM TAPA; TO TIST; 2:59 PM; 3:35 PM; Trip Number 355",
+  "analysis_id": "ANA-CBP-QUERY-TIME-ZONE",
+  "date_referenced": "2005-11-20",
+  "confidence": "medium",
+  "status": "unverified",
+  "tags": [
+    "flight-manifest",
+    "travel",
+    "aircraft"
+  ],
+  "notes": "The form prints the year as 2004. It is read as 2005: trip 354 (HOUSE_OVERSIGHT_005779) is dated November 20, 2005, and trip 353 November 19, 2005. Jeffrey Epstein is the first listed passenger."
+}
