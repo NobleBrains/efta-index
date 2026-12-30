@@ -1,0 +1,20 @@
+{
+  "id": "FACT-EFTA02848586-P171-QUERY",
+  "source_id": "SRC-EFTA02848586",
+  "document_type": "official-log",
+  "attribution": "U.S. Customs and Border Protection, PQH API/HIT DATA printout dated 042814",
+  "evidence_type": "text-quote",
+  "location": "PDF page 171 (EFTA02848756)",
+  "statement": "The printout lists a query on Jeffrey Epstein dated December 27, 2005, time 1555, at the site 'A511-CBP-CYRIL E [redacted], INTL', with flight number 'N4916'.",
+  "evidence": "122705 1555 CUS",
+  "analysis_id": "ANA-N491GM-LOG-CBP",
+  "date_referenced": "2005-12-27",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "border-record",
+    "travel",
+    "date"
+  ],
+  "notes": "The site name fits Cyril E. King Airport on St. Thomas. The printout does not state the airport of departure. Date and flight number compared with the page image. The flight number may be a shortened N491GM; that is an inference."
+}

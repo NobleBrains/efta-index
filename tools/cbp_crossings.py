@@ -148,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Summarize airport codes in CBP PQH API/HIT DATA printouts.")
     parser.add_argument("--text", required=True, type=Path, help="Extracted text with '=== PAGE n' lines or form feeds")
     parser.add_argument("--code", help="List every general-aviation record that uses this airport code")
-    parser.add_argument("--site", action="append", default=[], help="Site code for the same-day check, e.g. A511")
+    parser.add_argument("--site", action="append", default=[], help="Site code, e.g. A511; same-day check with --code, else lists the query dates")
     args = parser.parse_args(argv)
     try:
         text = args.text.read_text(encoding="utf-8", errors="replace")
@@ -178,6 +178,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{args.code}: {len(hits)} unique records on {len(days)} dates")
         if args.site:
             print(f"dates with a same-day query at {', '.join(args.site)}: {sum(day in queries for day in days)}")
+    elif args.site:
+        for day, hits_at_site in sorted(same_day_queries(records, set(args.site)).items()):
+            print(f"{day} {'; '.join(hits_at_site)}")
     if skipped:
         print("skipped pages: " + ", ".join(str(rec["page"]) for rec in skipped))
     return 0

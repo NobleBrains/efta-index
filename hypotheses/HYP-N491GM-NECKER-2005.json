@@ -1,0 +1,18 @@
+{
+  "id": "HYP-N491GM-NECKER-2005",
+  "title": "Helicopter N491GM flew to Necker Island on December 22, 2005",
+  "category": "entity-disambiguation",
+  "hypothesis": "The log entry beginning 'NEC' on December 22, 2005 stands for Necker Island in the British Virgin Islands, and helicopter N491GM flew there and came back by way of St. Thomas on that day.",
+  "rationale": "The CBP printout has a query on St. Thomas on the same date at 1422 with flight number 491GM, which fits a return from abroad. The logged 1.2 hours fit the distance to Necker Island and not the distance to Nevis. On three other dates the log also names a place outside U.S. territory and CBP has a query on St. Thomas; on two of those dates a digit of the log date is ambiguous. The printed time has no stated time zone. Queries at A512, labelled 'PRECL', pair with departures to the mainland and queries at A511 with arrivals, which supports reading this A511 query as a return.",
+  "supporting_fact_ids": [
+    "FACT-HOUSE-OVERSIGHT-006075-DEC22",
+    "FACT-EFTA02848586-P170-QUERY"
+  ],
+  "supporting_analysis_ids": [
+    "ANA-N491GM-LOG-CBP"
+  ],
+  "counter_evidence": "The end of the word is illegible, and other readings are possible. The CBP query names no airport of departure. The hours on the log sheet do not add up as read. The CBP query of December 27, 2005 with flight number N4916 has no matching log row, so the log may be incomplete or misdated.",
+  "falsification_criteria": "A clearer copy of the log with a different word, or a flight plan, manifest or customs form showing another destination for N491GM on December 22, 2005 would refute this.",
+  "status": "open",
+  "notes": "That Jeffrey Epstein was aboard on the return to St. Thomas is inferred from the CBP query; the log names no passengers. The records do not show who was visited, or why, and a flight entry is not evidence of wrongdoing."
+}

@@ -114,6 +114,18 @@ class TestCbpCrossings(unittest.TestCase):
         self.assertNotIn("SAMPLE, PERSON", out.getvalue())
         self.assertNotIn("010170", out.getvalue())
 
+    def test_site_without_code_lists_query_dates_and_no_personal_data(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "sample.txt"
+            path.write_text(f"=== PAGE 1\n{inline()}=== PAGE 2\n{QUERY}", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status = cc.main(["--text", str(path), "--site", "A999"])
+        self.assertEqual(status, 0)
+        self.assertIn("2004-03-15 A999@1330 p.2\n", out.getvalue())
+        self.assertNotIn("SAMPLE, PERSON", out.getvalue())
+        self.assertNotIn("010170", out.getvalue())
+
     def test_missing_file_and_file_without_records_fail(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir, contextlib.redirect_stderr(io.StringIO()):
             path = Path(tmpdir) / "empty.txt"

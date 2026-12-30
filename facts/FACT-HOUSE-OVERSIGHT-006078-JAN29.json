@@ -1,0 +1,20 @@
+{
+  "id": "FACT-HOUSE-OVERSIGHT-006078-JAN29",
+  "source_id": "SRC-HOUSE-OVERSIGHT-006078",
+  "document_type": "official-log",
+  "attribution": "Helicopter log sheet for N491GM, published by the U.S. House Committee on Oversight and Government Reform",
+  "evidence_type": "visual-observation",
+  "location": "HOUSE_OVERSIGHT_006078, flight table",
+  "statement": "The log of helicopter N491GM lists a flight dated January 29, 2006, as read, with 'BVI' in the 'type of flight' column, 1.0 aircraft hours and 3 engine starts.",
+  "evidence": "1/29/06; BVI; 1.0; 3",
+  "analysis_id": "ANA-N491GM-LOG-CBP",
+  "date_referenced": "2006-01-29",
+  "confidence": "low",
+  "status": "unverified",
+  "tags": [
+    "aircraft",
+    "travel",
+    "helicopter-log"
+  ],
+  "notes": "The second digit of the day could also be a 7. The neighbouring rows are dated January 26 and January 31."
+}

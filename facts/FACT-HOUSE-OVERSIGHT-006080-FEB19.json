@@ -1,0 +1,20 @@
+{
+  "id": "FACT-HOUSE-OVERSIGHT-006080-FEB19",
+  "source_id": "SRC-HOUSE-OVERSIGHT-006080",
+  "document_type": "official-log",
+  "attribution": "Helicopter log sheet for N491GM, published by the U.S. House Committee on Oversight and Government Reform",
+  "evidence_type": "visual-observation",
+  "location": "HOUSE_OVERSIGHT_006080, flight table",
+  "statement": "The log of helicopter N491GM lists a flight dated February 19, 2006, as read, with 'ST Barths' in the 'type of flight' column, 2.5 aircraft hours, 4 engine starts and 7 landings.",
+  "evidence": "2.19.06; ST Barths; 2.5; 4; 7; 7",
+  "analysis_id": "ANA-N491GM-LOG-CBP",
+  "date_referenced": "2006-02-19",
+  "confidence": "low",
+  "status": "unverified",
+  "tags": [
+    "aircraft",
+    "travel",
+    "helicopter-log"
+  ],
+  "notes": "The second digit of the day could also be a 4. The row stands after February 26 and before March 4, so the sheet is not in date order."
+}
