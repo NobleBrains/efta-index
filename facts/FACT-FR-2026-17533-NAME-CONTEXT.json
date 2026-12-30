@@ -1,0 +1,18 @@
+{
+  "id": "FACT-FR-2026-17533-NAME-CONTEXT",
+  "source_id": "SRC-FR-2026-17533",
+  "document_type": "agency-memo",
+  "attribution": "U.S. Department of Justice, report letter to Congress (appendix to the notice)",
+  "evidence_type": "text-quote",
+  "location": "PDF page 4 (91 FR 55359), report page 3 of 6",
+  "statement": "The report states that names appear in the released files in a wide variety of contexts.",
+  "evidence": "Names appear in the files released under the Act in a wide variety of contexts.",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "public-law-119-38",
+    "names",
+    "context"
+  ],
+  "notes": "A name in the files or in the report's list is not evidence of wrongdoing (POLICY.md section 1). The appendix has no text layer: quote compared with the page image and checked with tools/verify_quote.py against local OCR text."
+}

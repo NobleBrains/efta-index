@@ -1,0 +1,18 @@
+{
+  "id": "FACT-FR-2026-17533-NOTICE",
+  "source_id": "SRC-FR-2026-17533",
+  "document_type": "agency-memo",
+  "attribution": "U.S. Department of Justice, Federal Register notice",
+  "evidence_type": "text-quote",
+  "location": "PDF page 1 (91 FR 55356), Supplementary Information",
+  "statement": "The notice says the U.S. Department of Justice is publishing a report it submitted to the House and Senate Judiciary Committees on records released and withheld and on redactions made.",
+  "evidence": "the Department is publishing a report submitted to the House and Senate Committees on the Judiciary describing all categories of records released and withheld; a summary of the redactions made, including the legal basis",
+  "date_referenced": "2026-08-27",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "public-law-119-38",
+    "reporting"
+  ],
+  "notes": "Quote checked with tools/verify_quote.py against the text rendition on federalregister.gov and compared with the PDF page."
+}

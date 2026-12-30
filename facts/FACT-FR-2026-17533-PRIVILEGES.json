@@ -1,0 +1,17 @@
+{
+  "id": "FACT-FR-2026-17533-PRIVILEGES",
+  "source_id": "SRC-FR-2026-17533",
+  "document_type": "agency-memo",
+  "attribution": "U.S. Department of Justice, report letter to Congress (appendix to the notice)",
+  "evidence_type": "text-quote",
+  "location": "PDF page 3 (91 FR 55358), report page 2 of 6, 'Categories of Records Withheld'",
+  "statement": "The report names three privileges as applying to the withheld records: deliberative-process, work-product, and attorney-client privilege.",
+  "evidence": "the privileges that applied to the withheld records were deliberative-process privilege, work-product privilege, and attorney-client privilege",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "public-law-119-38",
+    "withholding"
+  ],
+  "notes": "The Department's own description, not independently checked. The appendix has no text layer: quote compared with the page image and checked with tools/verify_quote.py against local OCR text."
+}
