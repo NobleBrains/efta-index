@@ -1,0 +1,19 @@
+{
+  "id": "SRC-EFTA02847823",
+  "nickname": "cbp-secondary-inspection-forms",
+  "title": "CBP secondary inspection forms (FOIA release)",
+  "publisher": "U.S. Department of Justice",
+  "document_ref": "EFTA02847823",
+  "document_type": "official-log",
+  "media_kind": "document",
+  "url": "https://www.justice.gov/epstein/files/Freedom%20of%20Information%20Act%20%28FOIA%29/Customs%20and%20Border%20Protection%20%28CBP%29/EFTA02847823.pdf",
+  "archive_urls": [],
+  "retrieved_at": "2026-12-30",
+  "sha256": "5f5b0245866b1cba4df9cea1b31b7b402e40f656589c4d645a1d74253f57d4ae",
+  "size_bytes": 8981168,
+  "media_type": "application/pdf",
+  "page_count": 84,
+  "redaction_status": "partial",
+  "status": "unverified",
+  "notes": "The DOJ library asks for an age confirmation before download. Not read in full; the facts and analyses that cite this source name the pages used. The forms contain a date of birth and free-text remarks, which must not be transcribed."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "FACT-EFTA02848586-P294-IST",
+  "source_id": "SRC-EFTA02848586",
+  "document_type": "official-log",
+  "attribution": "U.S. Customs and Border Protection, PQH API/HIT DATA printout dated 042814",
+  "evidence_type": "visual-observation",
+  "location": "PDF page 294 (EFTA02848879)",
+  "statement": "For December 22, 2010, the printout gives aircraft N722JE, departure location IST ('ATATURK'), arrival location XXX ('unknown airport'), and direction OUTBOUND.",
+  "evidence": "FLT/VES NUMBER : N722JE; ARRIVAL LOCATION : XXX; DEPARTURE LOCATION : IST ATATURK; INBOUND/OUTBOUND : OUTBOUND",
+  "analysis_id": "ANA-CBP-IST-TIST-CODES",
+  "date_referenced": "2010-12-22",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "border-record",
+    "travel",
+    "aircraft",
+    "airport-code"
+  ],
+  "notes": "Read from the page image. The logbook in SRC-EFTA00159209 lists N722JE as an S-76C++."
+}

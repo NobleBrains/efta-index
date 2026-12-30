@@ -1,0 +1,21 @@
+{
+  "id": "FACT-EFTA02848586-P529-SDL",
+  "source_id": "SRC-EFTA02848586",
+  "document_type": "official-log",
+  "attribution": "U.S. Customs and Border Protection, PQH API/HIT DATA printout dated 042814",
+  "evidence_type": "visual-observation",
+  "location": "PDF page 529 (EFTA02849114)",
+  "statement": "For April 5, 2014, the printout gives aircraft N212JE, departure location SDL ('MIDLANDA'), arrival location XXX ('unknown airport'), and direction OUTBOUND.",
+  "evidence": "FLT/VES NUMBER : N212JE; ARRIVAL LOCATION : XXX; DEPARTURE LOCATION : SDL MIDLANDA; INBOUND/OUTBOUND : OUTBOUND",
+  "analysis_id": "ANA-CBP-IST-TIST-CODES",
+  "date_referenced": "2014-04-05",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "border-record",
+    "travel",
+    "aircraft",
+    "airport-code"
+  ],
+  "notes": "Read from the page image. SDL is Midlanda Airport in Sweden, while KSDL is Scottsdale Airport in Arizona."
+}

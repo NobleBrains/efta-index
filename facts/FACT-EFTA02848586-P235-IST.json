@@ -1,0 +1,21 @@
+{
+  "id": "FACT-EFTA02848586-P235-IST",
+  "source_id": "SRC-EFTA02848586",
+  "document_type": "official-log",
+  "attribution": "U.S. Customs and Border Protection, PQH API/HIT DATA printout dated 042814",
+  "evidence_type": "visual-observation",
+  "location": "PDF page 235 (EFTA02848820); repeated on page 600",
+  "statement": "For June 15, 2013, the printout gives aircraft N909JE, arrival location IST ('ATATURK'), departure location XXX ('unknown airport'), and direction INBOUND.",
+  "evidence": "FLT/VES NUMBER : N909JE; ARRIVAL LOCATION : IST ATATURK; DEPARTURE LOCATION : XXX; INBOUND/OUTBOUND : INBOUND",
+  "analysis_id": "ANA-CBP-IST-TIST-CODES",
+  "date_referenced": "2013-06-15",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "border-record",
+    "travel",
+    "aircraft",
+    "airport-code"
+  ],
+  "notes": "Read from the page image. The record states a location code. It does not prove that the aircraft was in Istanbul; see the analysis."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "FACT-EFTA02848586-P321-SITE",
+  "source_id": "SRC-EFTA02848586",
+  "document_type": "official-log",
+  "attribution": "U.S. Customs and Border Protection, PQH API/HIT DATA printout dated 042814",
+  "evidence_type": "visual-observation",
+  "location": "PDF page 321 (EFTA02848906); repeated on page 640",
+  "statement": "For June 15, 2013, time 1040, the printout lists a query at the site 'A511-CBP-CYRIL E [redacted], INTL' with the flight or vessel number N909J.",
+  "evidence": "061513 1040 CUS; A511-CBP-CYRIL E [redacted], INTL; FLT/VES NUMBER : N909J",
+  "analysis_id": "ANA-CBP-IST-TIST-CODES",
+  "date_referenced": "2013-06-15",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "border-record",
+    "travel",
+    "aircraft",
+    "airport-code"
+  ],
+  "notes": "Read from the page image. The site name fits Cyril E. King Airport on St. Thomas. N909J fits N909JE, but the printout does not spell it out."
+}

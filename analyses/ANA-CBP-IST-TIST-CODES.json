@@ -1,0 +1,343 @@
+{
+  "id": "ANA-CBP-IST-TIST-CODES",
+  "title": "Airport code IST in CBP private-aircraft records compared with St. Thomas (TIST)",
+  "source_ids": [
+    "SRC-EFTA02848586",
+    "SRC-EFTA00159209",
+    "SRC-EFTA02847823"
+  ],
+  "method": "cross-reference",
+  "scope": "All 441 PQH API/HIT DATA pages of SRC-EFTA02848586 pages 16 to 27 of SRC-EFTA00159209, page 3 of SRC-EFTA02847823",
+  "tool_paths": [
+    "tools/cbp_crossings.py"
+  ],
+  "reproduction_command": "python3 -I tools/cbp_crossings.py --text ~/.cache/efta-index/text/SRC-EFTA02848586.txt --code IST --site A511 --site A512",
+  "findings_summary": "General-aviation records name IST ('ATATURK') on 59 dates from June 9, 2010 to November 29, 2013. Slot test: in all 105 such records the departure (if OUTBOUND) or arrival (if INBOUND) is a named airport and the other endpoint is XXX. The named airport is a U.S. one in every record whose code is not in question; IST fills this U.S. slot 59 of 59 times (50 OUTBOUND departures, 9 INBOUND arrivals). A trip from the U.S. to Istanbul would have IST or XXX in the other slot; Europe flights in the logbook (May 14, 2011; June 6, 2013) show XXX there. Date test: on 47 of 59 dates the sources point to St. Thomas: logbook, same aircraft from or to TIST, 30 dates; CBP query at site A511 or A512, 33 dates; inspection form, 1 more. No logbook row for the same aircraft and date contradicts it. All 8 inbound records within the logbook's period match a landing at TIST. Aircraft N722JE and N491GM are helicopter models in the logbook (S-76C++, BHT-407). The pattern fits an ICAO code losing its first letter: TIST to IST, like KTEB to TEB and TJSJ to JSJ (page 219).",
+  "outcome": "confirmed",
+  "limitations": "12 of the 59 dates rest on the slot test alone. A same-day CBP query does not prove that it concerns the same flight. The logbook is one pilot's record and ends on September 19, 2013. How CBP's system shortened the codes is inferred, not documented here. The other endpoint is unknown in every record. Private-aircraft records only: nothing is said about other travel to Istanbul. Site codes were read from the text layer; page 351 was added from its image.",
+  "checked_candidates": [
+    {
+      "label": "2010-06-09 N909JE outbound from IST (p.308)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.16 TIST-PBI"
+    },
+    {
+      "label": "2010-06-24 N909JE outbound from IST (p.309)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP inspection form SRC-EFTA02847823 p.3 names the departure airport"
+    },
+    {
+      "label": "2010-07-15 N909JE inbound to IST (p.305)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.16 PBI-TIST"
+    },
+    {
+      "label": "2010-09-11 N909JE outbound from IST (p.298)",
+      "status": "inconclusive",
+      "reason": "No same-day St. Thomas entry found; IST is in the U.S. slot, as in all records"
+    },
+    {
+      "label": "2010-09-12 N909JE outbound from IST (p.299)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.17 TIST-BED"
+    },
+    {
+      "label": "2010-09-19 N909JE inbound to IST (p.300)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.17 TEB-TIST"
+    },
+    {
+      "label": "2010-09-21 N909JE outbound from IST (p.301)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.17 TIST-TEB"
+    },
+    {
+      "label": "2010-10-29 N909JE outbound from IST (p.297)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.18 TIST-EWR"
+    },
+    {
+      "label": "2010-12-21 N722JE outbound from IST (p.293)",
+      "status": "inconclusive",
+      "reason": "No same-day St. Thomas entry found; IST is in the U.S. slot, as in all records"
+    },
+    {
+      "label": "2010-12-22 N722JE outbound from IST (p.294)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP query A511@1722 p.351 (site read from the page image)"
+    },
+    {
+      "label": "2010-12-30 N909JE outbound from IST (p.295)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.18 TIST-TEB"
+    },
+    {
+      "label": "2011-01-07 N722JE outbound from IST (p.290)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP query A511@0925 p.347"
+    },
+    {
+      "label": "2011-01-14 N909JE outbound from IST (p.291)",
+      "status": "inconclusive",
+      "reason": "No same-day St. Thomas entry found; IST is in the U.S. slot, as in all records"
+    },
+    {
+      "label": "2011-01-17 N909JE outbound from IST (p.292)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.18 TIST-PBI"
+    },
+    {
+      "label": "2011-02-06 N909JE inbound to IST (p.286)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.18 TEB-TIST"
+    },
+    {
+      "label": "2011-02-09 N909JE outbound from IST (p.287)",
+      "status": "inconclusive",
+      "reason": "No same-day St. Thomas entry found; IST is in the U.S. slot, as in all records"
+    },
+    {
+      "label": "2011-02-10 N909JE outbound from IST (p.288)",
+      "status": "inconclusive",
+      "reason": "No same-day St. Thomas entry found; IST is in the U.S. slot, as in all records"
+    },
+    {
+      "label": "2011-02-20 N909JE outbound from IST (p.289)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.19 TIST-TEB"
+    },
+    {
+      "label": "2011-03-29 N909JE outbound from IST (p.285)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.20 TIST-TEB; CBP query A512@1633 p.105"
+    },
+    {
+      "label": "2011-04-30 N909JE outbound from IST (p.284)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.20 TIST-TEB; CBP query A512@1501 p.104"
+    },
+    {
+      "label": "2011-05-20 N909JE inbound to IST (p.282)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.20 GVAC-TIST; CBP query A511@0910 p.342"
+    },
+    {
+      "label": "2011-05-22 N909JE outbound from IST (p.283)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.20 TIST-TEB; CBP query A512@1231 p.100"
+    },
+    {
+      "label": "2011-06-26 N909JE outbound from IST (p.280)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.20 TIST-TEB; CBP query A512@0809 p.99"
+    },
+    {
+      "label": "2011-07-20 N909JE outbound from IST (p.279)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.21 TIST-TEB; CBP query A512@1638 p.96"
+    },
+    {
+      "label": "2011-09-04 N909JE inbound to IST (p.276)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.21 SWF-TIST"
+    },
+    {
+      "label": "2011-09-09 N909JE outbound from IST (p.277)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP query A512@1227 p.93"
+    },
+    {
+      "label": "2011-09-17 N909JE outbound from IST (p.278)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP query A512@1136 p.94"
+    },
+    {
+      "label": "2011-10-19 N909JE outbound from IST (p.275)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP query A512@1636 p.91"
+    },
+    {
+      "label": "2011-11-02 N909JE outbound from IST (p.272)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP query A512@1450 p.87"
+    },
+    {
+      "label": "2011-12-11 N909JE outbound from IST (p.271)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP query A512@1432 p.86"
+    },
+    {
+      "label": "2012-01-01 N491GM outbound from IST (p.266)",
+      "status": "inconclusive",
+      "reason": "No same-day St. Thomas entry found; IST is in the U.S. slot, as in all records"
+    },
+    {
+      "label": "2012-01-02 N909JE outbound from IST (p.267)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP query A512@1423 p.83"
+    },
+    {
+      "label": "2012-01-18 N909JE inbound to IST (p.269)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.22 GVAC-TIST; CBP query A511@1330 p.334"
+    },
+    {
+      "label": "2012-01-24 N909JE outbound from IST (p.270)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.22 TIST-PBI; CBP query A512@0919 p.85"
+    },
+    {
+      "label": "2012-04-04 N491GM outbound from IST (p.262)",
+      "status": "inconclusive",
+      "reason": "No same-day St. Thomas entry found; IST is in the U.S. slot, as in all records"
+    },
+    {
+      "label": "2012-04-11 N909JE outbound from IST (p.263)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP query A512@1438 p.80"
+    },
+    {
+      "label": "2012-05-03 N909JE outbound from IST (p.259)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.23 TIST-PBI; CBP query A512@1501 p.75"
+    },
+    {
+      "label": "2012-06-17 N909JE outbound from IST (p.258)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP query A512@1522 p.74"
+    },
+    {
+      "label": "2012-07-21 N909JE outbound from IST (p.257)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.23 TIST-TEB; CBP query A512@1511 p.73"
+    },
+    {
+      "label": "2012-09-06 N909JE outbound from IST (p.254)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.23 TIST-TEB; CBP query A512@1541 p.72"
+    },
+    {
+      "label": "2012-10-06 N909JE outbound from IST (p.252)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.24 TIST-TEB; CBP query A512@1516 p.70"
+    },
+    {
+      "label": "2012-10-28 N909JE inbound to IST (p.253)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.24 TEB-TIST"
+    },
+    {
+      "label": "2012-11-15 N909JE outbound from IST (p.251)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP query A512@1433 p.68"
+    },
+    {
+      "label": "2012-12-29 N331JE outbound from IST (p.249)",
+      "status": "inconclusive",
+      "reason": "No same-day St. Thomas entry found; IST is in the U.S. slot, as in all records"
+    },
+    {
+      "label": "2012-12-31 N331JE outbound from IST (p.250)",
+      "status": "inconclusive",
+      "reason": "No same-day St. Thomas entry found; IST is in the U.S. slot, as in all records"
+    },
+    {
+      "label": "2013-01-04 N331JE outbound from IST (p.245)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP query A511@1716 p.324"
+    },
+    {
+      "label": "2013-01-10 N908JE outbound from IST (p.246)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.24 TIST-PBI; CBP query A512@1138 p.67"
+    },
+    {
+      "label": "2013-03-19 N909JE outbound from IST (p.241)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.25 TIST-TEB; CBP query A512@0804 p.65"
+    },
+    {
+      "label": "2013-04-14 N331JE outbound from IST (p.239)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP query A511@1747 p.323"
+    },
+    {
+      "label": "2013-04-21 N909JE outbound from IST (p.240)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.25 TIST-TEB; CBP query A512@1103 p.64"
+    },
+    {
+      "label": "2013-05-12 N909JE outbound from IST (p.237)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.25 TIST-PBI"
+    },
+    {
+      "label": "2013-06-15 N909JE inbound to IST (p.235)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.26 LPAZ-TIST; CBP query A511@1040 p.321"
+    },
+    {
+      "label": "2013-07-17 N909JE outbound from IST (p.231)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: logbook p.26 TIST-TEB; CBP query A512@0759 p.60"
+    },
+    {
+      "label": "2013-09-09 N331JE outbound from IST (p.226)",
+      "status": "inconclusive",
+      "reason": "No same-day St. Thomas entry found; IST is in the U.S. slot, as in all records"
+    },
+    {
+      "label": "2013-09-10 N331JE outbound from IST (p.227)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP query A511@1853 p.320"
+    },
+    {
+      "label": "2013-09-30 N212JE inbound to IST (p.229)",
+      "status": "inconclusive",
+      "reason": "No same-day St. Thomas entry found; IST is in the U.S. slot, as in all records"
+    },
+    {
+      "label": "2013-11-14 N331JE outbound from IST (p.216)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP query A511@1543 p.314"
+    },
+    {
+      "label": "2013-11-15 N212JE outbound from IST (p.217)",
+      "status": "inconclusive",
+      "reason": "No same-day St. Thomas entry found; IST is in the U.S. slot, as in all records"
+    },
+    {
+      "label": "2013-11-29 N331JE outbound from IST (p.220)",
+      "status": "matched",
+      "reason": "St. Thomas on the same date: CBP query A511@1620 p.56"
+    }
+  ],
+  "metrics": {
+    "record_pages": 441,
+    "skipped_pages": 20,
+    "unique_general_aviation_records": 105,
+    "ist_dates": 59,
+    "ist_dates_logbook_match": 30,
+    "ist_dates_cbp_site_match": 33,
+    "ist_dates_any_match": 47,
+    "ist_records_in_us_slot": 59,
+    "records_with_other_endpoint_xxx": 105,
+    "ist_dates_contradicted": 0,
+    "stt_codes_in_general_aviation": 0
+  },
+  "derived_fact_ids": [
+    "FACT-EFTA02848586-P235-IST",
+    "FACT-EFTA02848586-P321-SITE",
+    "FACT-EFTA00159209-P26-JUN15",
+    "FACT-EFTA02848586-P294-IST",
+    "FACT-EFTA02848586-P351-SITE",
+    "FACT-EFTA00159209-P19-N722JE",
+    "FACT-EFTA02848586-P529-SDL",
+    "FACT-EFTA02848586-P219-JSJ",
+    "FACT-EFTA02847823-P03-ORIGIN"
+  ],
+  "related_hypothesis_ids": [
+    "HYP-CBP-IST-IS-TIST"
+  ],
+  "notes": "The text file is the PDF's text layer (extracted with macOS PDFKit), one '=== PAGE n' line per page; other extractors may order the lines differently. The command prints 32 CBP query dates; page 351 makes 33. Ten random parsed pages were compared with their images: no error in date, route or direction. Tail numbers misread as N809JE and N509JE were corrected to N909JE. None of the 20 skipped pages contains 'ATATURK'; two of them (200, 201) use STT for other carriers. EFTA02848081, not analysed here, has three more IST dates in 2014."
+}

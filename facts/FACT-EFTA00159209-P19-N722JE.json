@@ -1,0 +1,20 @@
+{
+  "id": "FACT-EFTA00159209-P19-N722JE",
+  "source_id": "SRC-EFTA00159209",
+  "document_type": "official-log",
+  "attribution": "Handwritten pilot logbook released by the U.S. Department of Justice",
+  "evidence_type": "visual-observation",
+  "location": "PDF page 19 (EFTA00159227), row 3",
+  "statement": "For February 18, 2011, the logbook lists aircraft N722JE as an S-76C++ departing TIST.",
+  "evidence": "18, S-76C++, N722JE, from TIST",
+  "analysis_id": "ANA-CBP-IST-TIST-CODES",
+  "date_referenced": "2011-02-18",
+  "confidence": "medium",
+  "status": "unverified",
+  "tags": [
+    "pilot-logbook",
+    "aircraft",
+    "airport-code"
+  ],
+  "notes": "Handwriting, read from the page image. S-76C++ is a Sikorsky helicopter model."
+}

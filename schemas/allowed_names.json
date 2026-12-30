@@ -27,6 +27,21 @@
       "rationale": "Primary federal court publishing unsealed dockets and filings."
     },
     {
+      "name": "Istanbul Ataturk Airport",
+      "kind": "place",
+      "rationale": "Public airport whose code IST appears in released border records."
+    },
+    {
+      "name": "Scottsdale Airport",
+      "kind": "place",
+      "rationale": "Public airport in Arizona (ICAO code KSDL), needed to explain an airport code in released border records."
+    },
+    {
+      "name": "Midlanda Airport",
+      "kind": "place",
+      "rationale": "Public airport at Sundsvall, Sweden, whose code SDL appears in released border records."
+    },
+    {
       "name": "U.S. Congress",
       "kind": "institution",
       "rationale": "Enacted the Epstein Files Transparency Act (Public Law 119-38), the statutory basis for the releases."
