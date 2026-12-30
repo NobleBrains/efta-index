@@ -17,11 +17,19 @@ QUOTE_TRANSLATION = str.maketrans(
         "\u2019": "'",
         "\u201c": '"',
         "\u201d": '"',
+        "\u2010": "-",
+        "\u2011": "-",
         "\u2013": "-",
         "\u2014": "-",
         "\u00a0": " ",
     }
 )
+
+# Marks a hyphen at a line end between two letters: it may be a real hyphen ("well-/known")
+# or only split a word ("infor-/mation"), so matching accepts it kept or dropped.
+LINE_BREAK_HYPHEN = "\x00"
+_LETTER = r"[^\W\d_]"
+_LINE_BREAK_HYPHEN_RE = re.compile(rf"(?<={_LETTER})[-\u2010\u00ad][^\S\n]*\n\s*(?={_LETTER})")
 
 NEGATION_WORDS = {
     "not",
@@ -50,11 +58,43 @@ NEGATION_WORDS = {
 }
 
 
-def normalize_text(text: str) -> str:
-    cleaned = text.translate(QUOTE_TRANSLATION)
-    cleaned = re.sub(r"-\s*\r?\n\s*", "", cleaned)
+def _normalize_keeping_breaks(text: str) -> str:
+    cleaned = text.replace(LINE_BREAK_HYPHEN, "")
+    cleaned = _LINE_BREAK_HYPHEN_RE.sub(LINE_BREAK_HYPHEN, cleaned)
+    cleaned = cleaned.replace("\u00ad", "").translate(QUOTE_TRANSLATION)
     cleaned = re.sub(r"\s+", " ", cleaned)
+    cleaned = re.sub(r" ?-+ ?", "-", cleaned)
     return cleaned.strip().lower()
+
+
+def normalize_text(text: str) -> str:
+    return _normalize_keeping_breaks(text).replace(LINE_BREAK_HYPHEN, "")
+
+
+def _contains_whole_tokens(needle: str, haystack: str) -> bool:
+    """Find needle in haystack without cutting a word or number at either end of the match."""
+    parts: list[str] = []
+    for idx, char in enumerate(needle):
+        if char == LINE_BREAK_HYPHEN:
+            parts.append(f"[-{LINE_BREAK_HYPHEN}]?")
+            continue
+        if char == "-":
+            parts.append(f"[-{LINE_BREAK_HYPHEN}]")
+            continue
+        if idx and char.isalpha() and needle[idx - 1].isalpha():
+            parts.append(f"{LINE_BREAK_HYPHEN}?")
+        parts.append(re.escape(char))
+
+    before = after = ""
+    if re.match(r"\w", needle[0]):
+        before = rf"(?<![\w{LINE_BREAK_HYPHEN}])"
+    if needle[0].isdigit():
+        before += r"(?<!\d[.,])"
+    if re.match(r"\w", needle[-1]):
+        after = rf"(?![\w{LINE_BREAK_HYPHEN}])(?!['\u2019]t\b)"
+    if needle[-1].isdigit():
+        after += r"(?![.,]\d)"
+    return re.search(before + "".join(parts) + after, haystack) is not None
 
 
 def _extract_numbers(text: str) -> collections.Counter[str]:
@@ -67,6 +107,7 @@ def _extract_negations(text: str) -> collections.Counter[str]:
 
 
 def best_window(needle: str, haystack: str) -> tuple[float, str]:
+    """Return the best score and its window, widened to whole tokens so guards see full numbers and words."""
     if not needle or not haystack:
         return 0.0, ""
     if len(haystack) <= len(needle):
@@ -76,7 +117,7 @@ def best_window(needle: str, haystack: str) -> tuple[float, str]:
     pad = max(8, base_len // 6)
     step = max(1, base_len // 6)
     best_score = 0.0
-    best_slice = ""
+    best_start = best_end = 0
     candidates: list[tuple[int, int]] = []
     for win_len in sorted({base_len, min(len(haystack), base_len + pad)}):
         for start in range(0, len(haystack) - win_len + 1, step):
@@ -87,8 +128,12 @@ def best_window(needle: str, haystack: str) -> tuple[float, str]:
         score = difflib.SequenceMatcher(None, needle, cand).ratio()
         if score > best_score:
             best_score = score
-            best_slice = cand
-    return best_score, best_slice
+            best_start, best_end = start, end
+    while best_start > 0 and not haystack[best_start - 1].isspace():
+        best_start -= 1
+    while best_end < len(haystack) and not haystack[best_end].isspace():
+        best_end += 1
+    return best_score, haystack[best_start:best_end]
 
 
 def verify_quote_in_text(
@@ -98,19 +143,22 @@ def verify_quote_in_text(
     exact: bool = False,
     fuzzy_threshold: float | None = None,
 ) -> tuple[bool, str]:
+    if not normalize_text(quote):
+        return False, "evidence is empty"
+
     if exact:
         norm_q = re.sub(r"\s+", " ", quote).strip()
         norm_s = re.sub(r"\s+", " ", source_text).strip()
-        if norm_q in norm_s:
+        if _contains_whole_tokens(norm_q, norm_s):
             return True, "exact match"
         return False, "exact match not found"
 
-    norm_q = normalize_text(quote)
-    norm_s = normalize_text(source_text)
-    if norm_q and norm_q in norm_s:
+    if _contains_whole_tokens(_normalize_keeping_breaks(quote), _normalize_keeping_breaks(source_text)):
         return True, "normalized match"
 
     if fuzzy_threshold is not None:
+        norm_q = normalize_text(quote)
+        norm_s = normalize_text(source_text)
         ratio, matched_window = best_window(norm_q, norm_s)
         if ratio < fuzzy_threshold:
             return False, f"no match (best fuzzy ratio={ratio:.3f} < {fuzzy_threshold:.3f})"
