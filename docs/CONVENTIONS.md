@@ -41,6 +41,16 @@ Every record file is named `<id>.json` and its filename stem must exactly match 
 - Record negative results and excluded candidates in `analyses/` (`outcome: "negative"` or `"inconclusive"`, `checked_candidates`) so future contributors do not repeat dead ends.
 - Use `status: "unverified"` or `notes` to record illegible scans, OCR uncertainty, or redactions—never guess missing characters.
 
+## Resolving Facts on a Replaced Source
+
+`needs-recheck` is a holding state, not an end state. A fact keeps it for as long as the source it cites is `status: "replaced"`. Once the new version of the file has been checked against [POLICY.md](../POLICY.md) section 3, resolve the fact in one of these ways, in a single PR:
+
+- **Same document, updated file:** Update the existing source record to the new version (`sha256`, `size_bytes`, `retrieved_at`), set it back to `status: "active"`, and remove `replacement_reason`.
+- **Keep the old version on record:** Leave the old source `replaced`, register the new version as its own `SRC-...` record, and point the fact's `source_id` (and `location`, if it moved) to it.
+- **No longer supported:** If the new version does not contain the excerpt, remove the fact and any references to it. If the excerpt was redacted to protect a victim or personal data, do not describe what was removed.
+
+In the first two cases, set the fact to `unverified`, or to `disputed` if the new version conflicts with it. `excerpt-verified` again requires a second human reviewer who compared the excerpt with the new version. `disputed` does not replace `needs-recheck` while the cited source is still `replaced`, because it would hide that the recheck is outstanding.
+
 ## Automated Checks
 
 `tools/check_conventions.py` runs both locally and in CI (`pull_request_target` and `push` to `main`) using `python3 -I` (isolated mode, stdlib only):
@@ -49,6 +59,7 @@ Every record file is named `<id>.json` and its filename stem must exactly match 
 - Rejects forbidden binary/media extensions, disallowed extensions, oversized files, symlinks, NUL bytes, renamed PDFs, and disallowed top-level paths.
 - Rejects dates in `retrieved_at` and `date_referenced` that do not exist in the calendar.
 - Validates `sources/`, `analyses/`, `facts/`, `hypotheses/`, and `schemas/allowed_names.json` against their JSON Schemas, rejects unfilled placeholders (`<FILL...>`, `TBD`), enforces unique source `nickname`s, and blocks `archive_urls` on replaced sources with `victim-or-pii-redaction` or `unknown` reason.
+- Requires `replacement_reason` on every `status: "replaced"` source, and `status: "needs-recheck"` on every fact that cites one (including existing facts a PR does not touch).
 - Restricts `analyses/*.json` `reproduction_command` to `python3 -I tools/<existing_script>.py ...` with zero shell metacharacters.
 - Scans **every individual commit** in `merge_base..head` (added/modified blobs, commit messages, author/committer noreply email) plus the PR body for PII patterns (including JSON-decoded strings). Logs **only file path, line number, and rule name**—never the matched value.
 

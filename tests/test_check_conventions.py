@@ -215,6 +215,97 @@ class TestCheckConventions(unittest.TestCase):
             self._write_json(root / "sources" / "SRC-SYNTH-0001.json", s1)
             self.assertEqual(cc.check_working_tree(root), [])
 
+    def test_replaced_source_requires_replacement_reason(self) -> None:
+        tmp, root = self._make_temp_repo()
+        with tmp:
+            src = valid_source()
+            src["status"] = "replaced"
+            src["archive_urls"] = []
+            self._write_json(root / "sources" / "SRC-SYNTH-0001.json", src)
+            errors = cc.check_working_tree(root)
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("replacement_reason is required", errors[0])
+
+    def test_facts_citing_replaced_source_must_need_recheck(self) -> None:
+        tmp, root = self._make_temp_repo()
+        with tmp:
+            src = valid_source()
+            src.update(status="replaced", replacement_reason="unknown", archive_urls=[])
+            self._write_json(root / "sources" / "SRC-SYNTH-0001.json", src)
+            fact = valid_fact()
+            for status in ("excerpt-verified", "corroborated", "unverified", "disputed"):
+                with self.subTest(status=status):
+                    fact["status"] = status
+                    self._write_json(root / "facts" / "FACT-SYNTH-0001.json", fact)
+                    errors = cc.check_working_tree(root)
+                    self.assertEqual(len(errors), 1, errors)
+                    self.assertIn("facts/FACT-SYNTH-0001.json", errors[0])
+                    self.assertIn("needs-recheck", errors[0])
+            fact["status"] = "needs-recheck"
+            self._write_json(root / "facts" / "FACT-SYNTH-0001.json", fact)
+            self.assertEqual(cc.check_working_tree(root), [])
+
+    def test_documented_ways_to_resolve_needs_recheck_pass(self) -> None:
+        replaced = valid_source()
+        replaced.update(status="replaced", replacement_reason="unknown", archive_urls=[])
+        updated = valid_source()
+        updated.update(status="active", sha256="b" * 64)
+        successor = valid_source("SRC-SYNTH-0002")
+        cases = {
+            "updated source record": ([updated], "SRC-SYNTH-0001"),
+            "fact re-pointed to new record": ([replaced, successor], "SRC-SYNTH-0002"),
+        }
+        for name, (sources, cited_id) in cases.items():
+            for status in ("unverified", "disputed"):
+                with self.subTest(case=name, status=status):
+                    tmp, root = self._make_temp_repo()
+                    with tmp:
+                        for source in sources:
+                            self._write_json(root / "sources" / f"{source['id']}.json", source)
+                        fact = valid_fact()
+                        fact.update(source_id=cited_id, status=status)
+                        self._write_json(root / "facts" / "FACT-SYNTH-0001.json", fact)
+                        self.assertEqual(cc.check_working_tree(root), [])
+
+    def test_git_range_checks_replaced_sources_against_untouched_records(self) -> None:
+        def git(*args: str) -> None:
+            subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
+
+        def commit(message: str) -> None:
+            git("add", "-A")
+            git("commit", "-m", message)
+
+        tmp, root = self._make_temp_repo()
+        with tmp:
+            source_path = root / "sources" / "SRC-SYNTH-0001.json"
+            replaced = valid_source()
+            replaced.update(status="replaced", replacement_reason="unknown", archive_urls=[])
+            self._write_json(source_path, valid_source())
+            self._write_json(root / "facts" / "FACT-SYNTH-0001.json", valid_fact())
+            commit("data: add synthetic base records")
+
+            # The PR only touches the source; the dependent fact on main is now stale.
+            git("checkout", "-b", "source-only")
+            self._write_json(source_path, replaced)
+            commit("data: mark synthetic source replaced")
+            errors = cc.check_git_range(root, "main", "source-only", check_commit_msgs=True)
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("facts/FACT-SYNTH-0001.json", errors[0])
+
+            recheck = valid_fact()
+            recheck["status"] = "needs-recheck"
+            self._write_json(root / "facts" / "FACT-SYNTH-0001.json", recheck)
+            commit("data: mark dependent fact for recheck")
+            self.assertEqual(cc.check_git_range(root, "main", "source-only", check_commit_msgs=True), [])
+
+            # The PR only adds a fact; the replaced source is already on its base.
+            git("checkout", "-b", "fact-only")
+            self._write_json(root / "facts" / "FACT-SYNTH-0002.json", valid_fact("FACT-SYNTH-0002"))
+            commit("data: add synthetic fact")
+            errors = cc.check_git_range(root, "source-only", "fact-only", check_commit_msgs=True)
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("facts/FACT-SYNTH-0002.json", errors[0])
+
     def test_per_commit_pii_scan_catches_deleted_leak_and_bad_author_email(self) -> None:
         tmp, root = self._make_temp_repo()
         with tmp:
