@@ -24,7 +24,7 @@ python3 -I -m unittest discover -s tests -v
 python3 -I tools/check_conventions.py --working-tree
 
 # Fetch a public source OUTSIDE this repository and print a metadata skeleton
-python3 -I tools/fetch_source.py --id SRC-EXAMPLE-0001 --url <https-url> --title "Document title" --publisher "Publisher"
+python3 -I tools/fetch_source.py --id SRC-EXAMPLE-0001 --url <https-url> --title "Document title" --publisher "Publisher" --document-ref "Document reference"
 
 # Generate an empty entry skeleton for sources/, facts/, or hypotheses/
 python3 -I tools/new_entry.py fact --id FACT-EXAMPLE-0001 --source-id SRC-EXAMPLE-0001
