@@ -27,9 +27,10 @@ PRs opened above the limit are automatically closed by `.github/workflows/pr-int
 
 1. Create a branch from current `main` (one topic per PR).
 2. Use the existing tools in [`tools/`](tools/README.md) whenever possible.
-3. Run checks **locally before pushing** (remember: PRs become public immediately):
+3. Run checks **locally before pushing** (remember: PRs become public immediately, and every individual commit is scanned for PII and noreply emails):
    ```bash
    python3 -I tools/check_conventions.py --working-tree
+   python3 -I tools/check_conventions.py --base origin/main --head HEAD --check-commits
    python3 -I -m unittest discover -s tests -v
    ```
 4. Open a PR using [`.github/pull_request_template.md`](.github/pull_request_template.md). Disclose `AI-assisted: yes` or `no`.
