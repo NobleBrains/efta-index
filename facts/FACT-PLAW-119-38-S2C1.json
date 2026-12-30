@@ -1,0 +1,19 @@
+{
+  "id": "FACT-PLAW-119-38-S2C1",
+  "source_id": "SRC-PLAW-119-38",
+  "document_type": "other",
+  "attribution": "U.S. Congress, Public Law 119-38 (statutory text)",
+  "evidence_type": "text-quote",
+  "location": "PDF page 3 (139 Stat. 657), section 2(c)(1)(A)-(E)",
+  "statement": "Section 2(c)(1) lists five categories, (A) to (E), of record portions that may be withheld or redacted: victims' personal information, child sexual abuse materials, active investigations or prosecutions, images of death, physical abuse, or injury, and properly classified information.",
+  "evidence": "The Attorney general may withhold or redact the segregable portions of records that—(A) contain personally identifiable information of victims or victims’ personal and medical files and similar files the disclosure of which would constitute a clearly unwarranted invasion of personal privacy",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "public-law-119-38",
+    "statute",
+    "withholding",
+    "redaction"
+  ],
+  "notes": "The quote covers the introductory words and category (A); (B) to (E) are summarized in the statement because of the length limit. The lowercase 'general' is in the source. Quote checked with tools/verify_quote.py against the text rendition on govinfo.gov (margin notes and page markers removed) and compared with the PDF page. Records what the statute says, not whether or how it was carried out."
+}

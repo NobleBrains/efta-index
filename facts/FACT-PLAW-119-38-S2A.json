@@ -1,0 +1,18 @@
+{
+  "id": "FACT-PLAW-119-38-S2A",
+  "source_id": "SRC-PLAW-119-38",
+  "document_type": "other",
+  "attribution": "U.S. Congress, Public Law 119-38 (statutory text)",
+  "evidence_type": "text-quote",
+  "location": "PDF page 2 (139 Stat. 656), section 2(a)",
+  "statement": "Section 2(a) sets a deadline of 30 days after enactment for the Attorney General to make the unclassified records it describes publicly available in a searchable and downloadable format.",
+  "evidence": "Not later than 30 days after the date of enactment of this Act, the Attorney General shall, subject to subsection (b), make publicly available in a searchable and downloadable format all unclassified records, documents, communications, and investigative materials in the possession of the Department of Justice",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "public-law-119-38",
+    "statute",
+    "release-deadline"
+  ],
+  "notes": "The quote stops before the list of covered subjects in section 2(a)(1)-(9). Quote checked with tools/verify_quote.py against the text rendition on govinfo.gov (margin notes and page markers removed) and compared with the PDF page. Records what the statute says, not whether or how it was carried out."
+}

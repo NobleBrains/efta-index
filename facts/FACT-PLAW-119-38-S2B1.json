@@ -1,0 +1,18 @@
+{
+  "id": "FACT-PLAW-119-38-S2B1",
+  "source_id": "SRC-PLAW-119-38",
+  "document_type": "other",
+  "attribution": "U.S. Congress, Public Law 119-38 (statutory text)",
+  "evidence_type": "text-quote",
+  "location": "PDF page 3 (139 Stat. 657), section 2(b)(1)",
+  "statement": "Section 2(b)(1) names embarrassment, reputational harm, and political sensitivity as grounds on which no record may be withheld, delayed, or redacted.",
+  "evidence": "No record shall be withheld, delayed, or redacted on the basis of embarrassment, reputational harm, or political sensitivity, including to any government official, public figure, or foreign dignitary.",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "public-law-119-38",
+    "statute",
+    "withholding"
+  ],
+  "notes": "Quote checked with tools/verify_quote.py against the text rendition on govinfo.gov (margin notes and page markers removed) and compared with the PDF page. Records what the statute says, not whether or how it was carried out."
+}

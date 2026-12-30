@@ -1,0 +1,19 @@
+{
+  "id": "FACT-PLAW-119-38-APPROVED",
+  "source_id": "SRC-PLAW-119-38",
+  "document_type": "other",
+  "attribution": "U.S. Congress, Public Law 119-38 (statutory text)",
+  "evidence_type": "text-quote",
+  "location": "PDF page 4 (139 Stat. 658), after section 3",
+  "statement": "The printed public law gives November 19, 2025 as the date the Act was approved.",
+  "evidence": "Approved November 19, 2025.",
+  "date_referenced": "2025-11-19",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "public-law-119-38",
+    "statute",
+    "date"
+  ],
+  "notes": "Quote checked with tools/verify_quote.py against the text rendition on govinfo.gov (margin notes and page markers removed) and compared with the PDF page. Records what the statute says, not whether or how it was carried out."
+}
