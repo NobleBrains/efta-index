@@ -1,0 +1,18 @@
+{
+  "id": "SRC-HOUSE-OVERSIGHT-003956",
+  "nickname": "eapis-forms-2013-2014",
+  "title": "Operator's eAPIS arrival and departure forms, 2013 to 2014 (text file)",
+  "publisher": "U.S. House Committee on Oversight and Government Reform",
+  "document_ref": "HOUSE_OVERSIGHT_003956",
+  "document_type": "index-or-manifest",
+  "media_kind": "document",
+  "url": "https://www.dropbox.com/scl/fo/0v5e8o2ahrk1yf99ez3nc/AK7p-xgVZCG9znr332z-33s/Batch%203/HOUSE_OVERSIGHT_004/TEXT/0001/HOUSE_OVERSIGHT_003956.txt?rlkey=g7yti0a3tl2uykt4atjtdy2v2&dl=1",
+  "archive_urls": [],
+  "retrieved_at": "2026-12-30",
+  "sha256": "b0595cba86e5c4eb35c3d03ef237946c2debb308ba6bbb177f571abbe9b9aa20",
+  "size_bytes": 145129,
+  "media_type": "text/plain",
+  "redaction_status": "partial",
+  "status": "unverified",
+  "notes": "Text file of a multi-page document in the committee's 'Batch 3' folder, linked from https://oversight.house.gov/release/oversight-committee-releases-acosta-transcript/. It contains personal data (names, a date of birth, a travel document number, contact details), which must not be transcribed; only tail numbers, airport codes, dates and times are used."
+}
