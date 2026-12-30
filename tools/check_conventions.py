@@ -30,6 +30,7 @@ ALLOWED_ROOT_DIRS = {
     "docs",
     "schemas",
     "sources",
+    "analyses",
     "facts",
     "hypotheses",
     "tools",
@@ -68,6 +69,7 @@ FORBIDDEN_EXTENSIONS = {
 
 SCHEMA_DIRS = {
     "sources": "source.schema.json",
+    "analyses": "analysis.schema.json",
     "facts": "fact.schema.json",
     "hypotheses": "hypothesis.schema.json",
 }
@@ -337,14 +339,38 @@ def check_cross_refs(
     source_ids = {
         Path(p).stem for p in all_paths if p.startswith("sources/") and p.endswith(".json") and len(Path(p).parts) == 2
     }
+    analysis_ids = {
+        Path(p).stem for p in all_paths if p.startswith("analyses/") and p.endswith(".json") and len(Path(p).parts) == 2
+    }
     fact_ids = {
         Path(p).stem for p in all_paths if p.startswith("facts/") and p.endswith(".json") and len(Path(p).parts) == 2
+    }
+    hypothesis_ids = {
+        Path(p).stem for p in all_paths if p.startswith("hypotheses/") and p.endswith(".json") and len(Path(p).parts) == 2
     }
     for rel_path, folder, data in records_to_check:
         if folder == "facts":
             src_id = data.get("source_id")
             if isinstance(src_id, str) and src_id not in source_ids:
                 errors.append(f"{rel_path}: missing referenced source 'sources/{src_id}.json'")
+            ana_id = data.get("analysis_id")
+            if isinstance(ana_id, str) and ana_id not in analysis_ids:
+                errors.append(f"{rel_path}: missing referenced analysis 'analyses/{ana_id}.json'")
+        elif folder == "analyses":
+            for src_id in data.get("source_ids", []):
+                if isinstance(src_id, str) and src_id not in source_ids:
+                    errors.append(f"{rel_path}: missing referenced source 'sources/{src_id}.json'")
+            for fact_id in data.get("derived_fact_ids", []):
+                if isinstance(fact_id, str) and fact_id not in fact_ids:
+                    errors.append(f"{rel_path}: missing referenced fact 'facts/{fact_id}.json' (in derived_fact_ids)")
+            for hyp_id in data.get("related_hypothesis_ids", []):
+                if isinstance(hyp_id, str) and hyp_id not in hypothesis_ids:
+                    errors.append(
+                        f"{rel_path}: missing referenced hypothesis 'hypotheses/{hyp_id}.json' (in related_hypothesis_ids)"
+                    )
+            for tool_path in data.get("tool_paths", []):
+                if isinstance(tool_path, str) and tool_path not in all_paths:
+                    errors.append(f"{rel_path}: missing referenced tool '{tool_path}'")
         elif folder == "hypotheses":
             for key in ("supporting_fact_ids", "contradicting_fact_ids"):
                 refs = data.get(key, [])
@@ -352,6 +378,12 @@ def check_cross_refs(
                     for fact_id in refs:
                         if isinstance(fact_id, str) and fact_id not in fact_ids:
                             errors.append(f"{rel_path}: missing referenced fact 'facts/{fact_id}.json' (in {key})")
+            for key in ("supporting_analysis_ids", "contradicting_analysis_ids"):
+                refs = data.get(key, [])
+                if isinstance(refs, list):
+                    for ana_id in refs:
+                        if isinstance(ana_id, str) and ana_id not in analysis_ids:
+                            errors.append(f"{rel_path}: missing referenced analysis 'analyses/{ana_id}.json' (in {key})")
     return errors
 
 
@@ -460,7 +492,8 @@ def check_git_range(repo: Path, base: str, head: str, check_commit_msgs: bool = 
 
     tokens = [t.decode("utf-8", errors="surrogateescape") for t in changed_raw.split(b"\x00") if t]
     changed_files: list[str] = []
-    deleted_sources_or_facts = False
+    ref_target_deleted = False
+    ref_target_prefixes = ("sources/", "analyses/", "facts/", "hypotheses/", "tools/")
     idx = 0
     while idx < len(tokens):
         status = tokens[idx]
@@ -470,14 +503,14 @@ def check_git_range(repo: Path, base: str, head: str, check_commit_msgs: bool = 
             new_path = tokens[idx + 1]
             idx += 2
             changed_files.append(new_path)
-            if status.startswith("R") and old_path.startswith(("sources/", "facts/")):
-                deleted_sources_or_facts = True
+            if status.startswith("R") and old_path.startswith(ref_target_prefixes):
+                ref_target_deleted = True
         else:
             path = tokens[idx]
             idx += 1
             if status == "D":
-                if path.startswith(("sources/", "facts/")):
-                    deleted_sources_or_facts = True
+                if path.startswith(ref_target_prefixes):
+                    ref_target_deleted = True
             else:
                 changed_files.append(path)
 
@@ -503,11 +536,11 @@ def check_git_range(repo: Path, base: str, head: str, check_commit_msgs: bool = 
             checked_set.add(rel)
         errors.extend(scan_pii(rel, text))
 
-    if deleted_sources_or_facts:
+    if ref_target_deleted:
         for rel in sorted(all_paths):
             if rel in checked_set:
                 continue
-            if (rel.startswith("facts/") or rel.startswith("hypotheses/")) and rel.endswith(".json"):
+            if rel.startswith(("analyses/", "facts/", "hypotheses/")) and rel.endswith(".json"):
                 raw = run_git(repo, ["show", f"{head}:{rel}"], binary=True)
                 assert isinstance(raw, bytes)
                 try:

@@ -25,7 +25,9 @@ def valid_source(source_id: str = "SRC-SYNTH-0001") -> dict[str, object]:
         "title": "Synthetic Test Document",
         "publisher": "Synthetic Archive",
         "document_ref": "SYNTH-0001",
+        "media_kind": "document",
         "url": "https://example.org/synthetic-doc-0001.pdf",
+        "archive_urls": ["https://web.archive.org/web/20260101000000/https://example.org/synthetic-doc-0001.pdf"],
         "retrieved_at": "2026-12-30",
         "sha256": "a" * 64,
         "size_bytes": 1024,
@@ -34,28 +36,61 @@ def valid_source(source_id: str = "SRC-SYNTH-0001") -> dict[str, object]:
     }
 
 
+def valid_analysis(
+    ana_id: str = "ANA-SYNTH-0001",
+    source_ids: list[str] | None = None,
+    tool_paths: list[str] | None = None,
+) -> dict[str, object]:
+    return {
+        "id": ana_id,
+        "title": "Synthetic negative candidate check",
+        "source_ids": source_ids if source_ids is not None else ["SRC-SYNTH-0001"],
+        "method": "osm-geolocation",
+        "scope": "Synthetic photo set frame 01-03",
+        "tool_paths": tool_paths if tool_paths is not None else [],
+        "reproduction_command": "python3 -I tools/verify_source.py --source sources/SRC-SYNTH-0001.json",
+        "findings_summary": "Checked two synthetic architectural candidates; both excluded by roof geometry.",
+        "outcome": "negative",
+        "limitations": "Low resolution crop prevents smaller feature comparison.",
+        "checked_candidates": [
+            {
+                "label": "Synthetic Building A",
+                "status": "excluded",
+                "reason": "Window count does not match reference frame.",
+            }
+        ],
+        "metrics": {"candidates_checked": 1},
+    }
+
+
 def valid_fact(
     fact_id: str = "FACT-SYNTH-0001",
     source_id: str = "SRC-SYNTH-0001",
+    analysis_id: str | None = None,
 ) -> dict[str, object]:
-    return {
+    payload: dict[str, object] = {
         "id": fact_id,
         "source_id": source_id,
+        "evidence_type": "text-quote",
         "location": "page 1, line 4",
         "statement": "Synthetic document header lists the reference date as 2005-01-01.",
-        "quote": "Date: January 1, 2005",
+        "evidence": "Date: January 1, 2005",
         "date_referenced": "2005-01-01",
         "confidence": "high",
         "status": "verified",
         "tags": ["synthetic", "date"],
     }
+    if analysis_id is not None:
+        payload["analysis_id"] = analysis_id
+    return payload
 
 
 def valid_hypothesis(
     hyp_id: str = "HYP-SYNTH-0001",
     fact_ids: list[str] | None = None,
+    analysis_ids: list[str] | None = None,
 ) -> dict[str, object]:
-    return {
+    payload: dict[str, object] = {
         "id": hyp_id,
         "title": "Synthetic cross-reference test hypothesis",
         "category": "document-link",
@@ -67,6 +102,9 @@ def valid_hypothesis(
         "falsification_criteria": "An official manifest assigning different dates would refute this link.",
         "status": "open",
     }
+    if analysis_ids is not None:
+        payload["supporting_analysis_ids"] = analysis_ids
+    return payload
 
 
 class TestCheckConventions(unittest.TestCase):
@@ -74,7 +112,7 @@ class TestCheckConventions(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         root = Path(tmp.name)
         shutil.copytree(REPO_ROOT / "schemas", root / "schemas")
-        for folder in ("sources", "facts", "hypotheses", "docs", "tools", "tests", ".github"):
+        for folder in ("sources", "analyses", "facts", "hypotheses", "docs", "tools", "tests", ".github"):
             (root / folder).mkdir(exist_ok=True)
         (root / "README.md").write_text("# Synthetic Repo\n", encoding="utf-8")
         subprocess.run(["git", "init", "-b", "main", str(root)], check=True, capture_output=True)
@@ -97,10 +135,45 @@ class TestCheckConventions(unittest.TestCase):
     def test_valid_records_pass_working_tree(self) -> None:
         tmp, root = self._make_temp_repo()
         with tmp:
+            (root / "tools" / "dummy.py").write_text("# dummy\n", encoding="utf-8")
             self._write_json(root / "sources" / "SRC-SYNTH-0001.json", valid_source())
-            self._write_json(root / "facts" / "FACT-SYNTH-0001.json", valid_fact())
-            self._write_json(root / "hypotheses" / "HYP-SYNTH-0001.json", valid_hypothesis())
+            self._write_json(
+                root / "analyses" / "ANA-SYNTH-0001.json",
+                valid_analysis(tool_paths=["tools/dummy.py"]),
+            )
+            self._write_json(
+                root / "facts" / "FACT-SYNTH-0001.json",
+                valid_fact(analysis_id="ANA-SYNTH-0001"),
+            )
+            self._write_json(
+                root / "hypotheses" / "HYP-SYNTH-0001.json",
+                valid_hypothesis(analysis_ids=["ANA-SYNTH-0001"]),
+            )
             self.assertEqual(cc.check_working_tree(root), [])
+
+    def test_rejects_broken_analysis_and_tool_references(self) -> None:
+        tmp, root = self._make_temp_repo()
+        with tmp:
+            self._write_json(root / "sources" / "SRC-SYNTH-0001.json", valid_source())
+            self._write_json(
+                root / "analyses" / "ANA-SYNTH-0001.json",
+                valid_analysis(
+                    source_ids=["SRC-MISSING-0002"],
+                    tool_paths=["tools/does_not_exist.py"],
+                ),
+            )
+            self._write_json(
+                root / "facts" / "FACT-SYNTH-0001.json",
+                valid_fact(analysis_id="ANA-MISSING-0009"),
+            )
+            self._write_json(
+                root / "hypotheses" / "HYP-SYNTH-0001.json",
+                valid_hypothesis(analysis_ids=["ANA-MISSING-0009"]),
+            )
+            errors = "\n".join(cc.check_working_tree(root))
+            self.assertIn("SRC-MISSING-0002", errors)
+            self.assertIn("tools/does_not_exist.py", errors)
+            self.assertIn("ANA-MISSING-0009", errors)
 
     def test_rejects_forbidden_extension(self) -> None:
         tmp, root = self._make_temp_repo()
@@ -198,9 +271,10 @@ class TestCheckConventions(unittest.TestCase):
                 '{\n'
                 '  "id": "FACT-SYNTH-0001",\n'
                 '  "source_id": "SRC-SYNTH-0001",\n'
+                '  "evidence_type": "text-quote",\n'
                 '  "location": "page 1",\n'
                 f'  "statement": "Contact:\\n{phone} and {escaped_email}",\n'
-                f'  "quote": "Tel:\\n{phone}",\n'
+                f'  "evidence": "Tel:\\n{phone}",\n'
                 '  "confidence": "low",\n'
                 '  "status": "unverified",\n'
                 '  "tags": ["synthetic"]\n'

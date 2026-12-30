@@ -7,8 +7,9 @@ Only the following top-level paths are allowed (enforced by `tools/check_convent
 - `README.md`, `AGENTS.md`, `POLICY.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`, `LICENSE-DATA`
 - `.gitignore`, `.gitattributes`, `.github/`
 - `docs/` — project documentation
-- `schemas/` — JSON Schemas (`source`, `fact`, `hypothesis`)
-- `sources/` — one JSON file per primary source (`<id>.json`)
+- `schemas/` — JSON Schemas (`source`, `analysis`, `fact`, `hypothesis`)
+- `sources/` — one JSON file per primary source (`<id>.json`; documents, videos, audio, images, datasets)
+- `analyses/` — one JSON file per reproducible analysis log or negative result (`<id>.json`)
 - `facts/` — one JSON file per factual entry (`<id>.json`)
 - `hypotheses/` — one JSON file per testable hypothesis (`<id>.json`)
 - `tools/` — reusable Python standard-library CLI tools
@@ -23,17 +24,20 @@ Every record file is named `<id>.json` and its filename stem must exactly match 
 | Folder | ID Pattern | Example |
 | --- | --- | --- |
 | `sources/` | `SRC-[A-Z0-9-]+` | `SRC-DOJ-DS09-0001` |
+| `analyses/` | `ANA-[A-Z0-9-]+` | `ANA-OSM-0001` |
 | `facts/` | `FACT-[A-Z0-9-]+` | `FACT-DOJ-DS09-0001-P01` |
 | `hypotheses/` | `HYP-[A-Z0-9-]+` | `HYP-LOC-0001` |
 
 ## Cross-References
 
-- Every `fact.source_id` must exist as `sources/<source_id>.json` (already in `main` or added in the same PR).
-- Every ID in `hypothesis.supporting_fact_ids` and `hypothesis.contradicting_fact_ids` must exist as `facts/<fact_id>.json`.
+- Every `fact.source_id` must exist as `sources/<source_id>.json` (already in `main` or added in the same PR), and optional `fact.analysis_id` must exist as `analyses/<analysis_id>.json`.
+- Every `analysis.source_ids[]` must exist in `sources/`, optional `derived_fact_ids[]` in `facts/`, optional `related_hypothesis_ids[]` in `hypotheses/`, and optional `tool_paths[]` in `tools/`.
+- Every ID in `hypothesis.supporting_fact_ids` / `contradicting_fact_ids` must exist in `facts/`, and optional `supporting_analysis_ids` / `contradicting_analysis_ids` must exist in `analyses/`.
 
-## Quotes & Uncertainty
+## Evidence & Uncertainty
 
-- Keep `fact.quote` brief (max ~400 chars in normal practice; hard schema limit enforced) and verbatim from the cited source.
+- Keep `fact.evidence` brief (max 400 chars) and directly grounded in the cited source (`text-quote`, `transcript`, `visual-observation`, or `technical-metadata`).
+- Record negative results and excluded candidates in `analyses/` (`outcome: "negative"` or `"inconclusive"`, `checked_candidates`) so future contributors do not repeat dead ends.
 - Use `status: "unverified"` or `notes` to record illegible scans, OCR uncertainty, or redactions—never guess missing characters.
 
 ## Automated Checks

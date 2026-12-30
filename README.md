@@ -40,9 +40,10 @@ python3 -I tools/new_entry.py fact --id FACT-EXAMPLE-0001 --source-id SRC-EXAMPL
 | `CONTRIBUTING.md` | Human contributor workflow, PR limits, and review tiers |
 | `docs/CONVENTIONS.md` | Schemas, IDs, commits, and tool-authoring conventions |
 | `docs/RULESET.md` | GitHub Branch Ruleset settings to enforce approvals & change requests |
-| `schemas/` | JSON Schemas for `sources/`, `facts/`, and `hypotheses/` |
-| `sources/` | Primary source registry (metadata, URL, SHA-256, retrieval date) |
-| `facts/` | Directly cited factual entries referencing `sources/` |
+| `schemas/` | JSON Schemas for `sources/`, `analyses/`, `facts/`, and `hypotheses/` |
+| `sources/` | Primary source registry (documents, videos, audio, images, datasets — URL, archive URLs, SHA-256) |
+| `analyses/` | Reproducible analysis logs, derived measurements, and negative results / dead ends |
+| `facts/` | Directly cited factual entries referencing `sources/` (text quotes, transcripts, visual/technical observations) |
 | `hypotheses/` | Testable hypotheses/leads with counter-evidence & falsification criteria |
 | `tools/` | Standard-library CLI tools (see [`tools/README.md`](tools/README.md)) |
 | `tests/` | `unittest` test suite for all tools and validation rules |
@@ -56,6 +57,6 @@ When cross-referencing locations, architecture, timelines, or public records (in
 Dual-licensed:
 
 - **Code, tools, tests, and workflows** (`tools/`, `tests/`, `.github/`): [Apache License 2.0](LICENSE)
-- **Curated metadata, facts, hypotheses, schemas, and documentation** (`sources/`, `facts/`, `hypotheses/`, `schemas/`, `docs/`): [CC BY 4.0](LICENSE-DATA)
+- **Curated metadata, analyses, facts, hypotheses, schemas, and documentation** (`sources/`, `analyses/`, `facts/`, `hypotheses/`, `schemas/`, `docs/`): [CC BY 4.0](LICENSE-DATA)
 
 Original government/court documents referenced in `sources/` remain governed by their own status (typically US public domain) and are **not** stored in this repository. Content is provided **without warranty**; see [POLICY.md](POLICY.md).

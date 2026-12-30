@@ -126,12 +126,38 @@ class TestFetchSourceAndNewEntry(unittest.TestCase):
             server.shutdown()
             server.server_close()
 
+    def test_rejects_download_exceeding_max_bytes(self) -> None:
+        payload = b"%PDF-1.7\n0123456789abcdef"
+        server = self._serve(payload, content_type="application/pdf")
+        port = server.server_address[1]
+        try:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                dest = Path(tmpdir) / "SRC-SYNTH-0004.pdf"
+                with self.assertRaises(ValueError) as ctx:
+                    fs.fetch_and_hash(
+                        f"http://127.0.0.1:{port}/file.pdf",
+                        dest,
+                        allow_loopback_http=True,
+                        max_bytes=10,
+                    )
+                self.assertIn("exceeds safety cap", str(ctx.exception))
+                self.assertFalse(dest.exists())
+        finally:
+            server.shutdown()
+            server.server_close()
+
     def test_new_entry_skeletons_include_required_fields(self) -> None:
         src = ne.make_skeleton("source", "SRC-SYNTH-0001")
+        ana = ne.make_skeleton("analysis", "ANA-SYNTH-0001", "SRC-SYNTH-0001")
         fact = ne.make_skeleton("fact", "FACT-SYNTH-0001", "SRC-SYNTH-0001")
         hyp = ne.make_skeleton("hypothesis", "HYP-SYNTH-0001")
         self.assertEqual(src["id"], "SRC-SYNTH-0001")
+        self.assertEqual(src["media_kind"], "document")
+        self.assertEqual(ana["id"], "ANA-SYNTH-0001")
+        self.assertIn("reproduction_command", ana)
         self.assertEqual(fact["source_id"], "SRC-SYNTH-0001")
+        self.assertEqual(fact["evidence_type"], "text-quote")
+        self.assertIn("evidence", fact)
         self.assertIn("falsification_criteria", hyp)
         self.assertIn("counter_evidence", hyp)
 

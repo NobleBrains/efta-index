@@ -13,11 +13,24 @@ body:
       label: Category
       options:
         - source-registration
+        - analysis-or-verification
         - fact-extraction
         - fact-verification
         - hypothesis-review
+        - osm-or-open-data-research
         - tool-feature
         - documentation
+    validations:
+      required: true
+  - type: dropdown
+    id: storage_needed
+    attributes:
+      label: Local storage needed
+      description: Helps low-storage contributors and cloud agents pick tasks immediately.
+      options:
+        - none (repo-only / tools / cross-ref / review)
+        - single-file-temp (fetch one file, analyze, delete)
+        - large-media (video / large dataset cache)
     validations:
       required: true
   - type: dropdown

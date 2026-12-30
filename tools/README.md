@@ -7,8 +7,8 @@ Reusable, deterministic CLI tools for `efta-index`. Every tool uses **only the P
 | `check_conventions.py` | Validate paths, file types, sizes, symlinks, UTF-8, JSON schemas, cross-references, PII patterns, commits, and PR bodies | `python3 -I tools/check_conventions.py --working-tree` |
 | `fetch_source.py` | Download a public HTTPS source **outside** this Git repo, verify `Content-Length` and `%PDF-` header, compute SHA-256, and print a draft `sources/` JSON record | `python3 -I tools/fetch_source.py --id SRC-DOJ-0001 --url <https-url> --title "..." --publisher "..."` |
 | `verify_source.py` | Verify locally cached source files against `sources/*.json` (`sha256`, `size_bytes`, `%PDF-` header) | `python3 -I tools/verify_source.py --cache-dir ~/.cache/efta-index/sources` |
-| `verify_quote.py` | Check whether `fact.quote` appears in a locally extracted text file (exact or normalized whitespace/OCR-tolerant match) | `python3 -I tools/verify_quote.py --fact facts/FACT-DOJ-0001-P01.json --text ~/.cache/efta-index/text/SRC-DOJ-0001.txt` |
-| `new_entry.py` | Print or write a blank JSON skeleton for `source`, `fact`, or `hypothesis` | `python3 -I tools/new_entry.py fact --id FACT-DOJ-0001-P01 --source-id SRC-DOJ-0001` |
+| `verify_quote.py` | Check whether `fact.evidence` appears in a locally extracted text file (exact or normalized whitespace/OCR-tolerant match) | `python3 -I tools/verify_quote.py --fact facts/FACT-DOJ-0001-P01.json --text ~/.cache/efta-index/text/SRC-DOJ-0001.txt` |
+| `new_entry.py` | Print or write a blank JSON skeleton for `source`, `analysis`, `fact`, or `hypothesis` | `python3 -I tools/new_entry.py analysis --id ANA-OSM-0001 --source-id SRC-DOJ-0001` |
 
 ## Planned / Future Repertoire (Build as Needed)
 

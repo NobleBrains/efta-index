@@ -42,7 +42,10 @@ def fetch_and_hash(
     *,
     allow_loopback_http: bool = False,
     timeout: int = 30,
+    max_bytes: int = MAX_DOWNLOAD_BYTES,
 ) -> tuple[str, int, str]:
+    if max_bytes <= 0:
+        raise ValueError("max_bytes must be positive")
     validate_url(url, allow_loopback_http=allow_loopback_http)
     if is_inside_git_repo(dest_path):
         raise ValueError(f"Refusing to write raw source inside a Git repository: {dest_path}")
@@ -75,8 +78,8 @@ def fetch_and_hash(
                     if len(first_bytes) < 5:
                         first_bytes += chunk[: 5 - len(first_bytes)]
                     total += len(chunk)
-                    if total > MAX_DOWNLOAD_BYTES:
-                        raise ValueError(f"Download exceeds safety cap ({MAX_DOWNLOAD_BYTES} bytes)")
+                    if total > max_bytes:
+                        raise ValueError(f"Download exceeds safety cap ({max_bytes} bytes)")
                     hasher.update(chunk)
                     out.write(chunk)
         if total == 0:
@@ -108,6 +111,7 @@ def build_source_record(
     title: str,
     publisher: str,
     document_ref: str,
+    media_kind: str,
     url: str,
     sha256: str,
     size_bytes: int,
@@ -118,14 +122,16 @@ def build_source_record(
         "title": title,
         "publisher": publisher,
         "document_ref": document_ref,
+        "media_kind": media_kind,
         "url": url,
+        "archive_urls": [],
         "retrieved_at": dt.date.today().isoformat(),
         "sha256": sha256,
         "size_bytes": size_bytes,
         "media_type": media_type,
         "redaction_status": "unknown",
         "status": "unverified",
-        "notes": "Update redaction_status, page_count, and set status to 'active' after manual verification.",
+        "notes": "Update redaction_status, archive_urls, page_count/duration_seconds, and set status to 'active' after manual verification.",
     }
 
 
@@ -136,6 +142,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--title", required=True, help="Document title")
     parser.add_argument("--publisher", required=True, help="Publishing agency or court")
     parser.add_argument("--document-ref", default="TBD", help="Official Bates/EFTA/docket reference")
+    parser.add_argument(
+        "--media-kind",
+        default="document",
+        choices=["document", "video", "audio", "image", "dataset", "web-record"],
+        help="Media category of the primary source",
+    )
+    parser.add_argument(
+        "--max-bytes",
+        type=int,
+        default=MAX_DOWNLOAD_BYTES,
+        help="Maximum download size in bytes (default: 200 MiB)",
+    )
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_CACHE, help="Directory OUTSIDE any Git repository")
     args = parser.parse_args(argv)
 
@@ -146,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
     suffix = Path(urllib.parse.urlparse(args.url).path).suffix or ".bin"
     dest = args.out_dir / f"{args.source_id}{suffix}"
     try:
-        sha256, size_bytes, media_type = fetch_and_hash(args.url, dest)
+        sha256, size_bytes, media_type = fetch_and_hash(args.url, dest, max_bytes=args.max_bytes)
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
@@ -156,6 +174,7 @@ def main(argv: list[str] | None = None) -> int:
         title=args.title,
         publisher=args.publisher,
         document_ref=args.document_ref,
+        media_kind=args.media_kind,
         url=args.url,
         sha256=sha256,
         size_bytes=size_bytes,

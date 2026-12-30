@@ -3,6 +3,7 @@
 # (an author cannot approve their own PR, so a sole Code Owner blocks themselves).
 
 *               @NobleBrains
+/analyses/      @NobleBrains
 /facts/         @NobleBrains
 /hypotheses/    @NobleBrains
 /sources/       @NobleBrains

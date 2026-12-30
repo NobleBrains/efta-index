@@ -6,9 +6,11 @@ This repository is a source-grounded, PR-reviewed knowledge base and CLI tool re
 - **No raw documents or media:** Never commit PDFs, images, videos, archives, databases, or downloaded source dumps. Download sources outside the repository using `python3 -I tools/fetch_source.py`.
 - **Never fabricate:** Never invent URLs, SHA-256 hashes, document IDs, dates, page numbers, or quotes. If something is unclear or unreadable, record `status: "unverified"` / `"ambiguous"` or leave the entry unsubmitted.
 - **No accusations & no unredaction:** Never state or imply wrongdoing by any person. A name appearing in a document does not establish involvement. Never attempt to reverse, infer, or fill in redacted text. Never include victim-identifying information or private contact details (emails, phone numbers, home addresses, SSNs).
-- **Facts vs. hypotheses are strictly separate:**
-  - `facts/` contains only direct, verbatim-backed observations tied to a `source_id` in `sources/`, with page/location and a short quote.
-  - `hypotheses/` contains only plausible, non-accusatory, testable leads (e.g. locations, timelines, document cross-references) that cite `supporting_fact_ids`, list `counter_evidence` / open gaps, and state concrete `falsification_criteria`.
+- **Four-layer separation (no work lost, no raw media stored):**
+  - `sources/` registers any public primary source (documents, FOIA videos, audio, court filings, datasets) via URL, optional `archive_urls`, and SHA-256.
+  - `analyses/` records reproducible analysis logs (exact command, scope, small derived metrics, and **negative results / excluded candidates**) so future agents never repeat dead ends.
+  - `facts/` contains only direct observations (`text-quote`, `transcript`, `visual-observation`, `technical-metadata`) tied to a `source_id` and concise `evidence`.
+  - `hypotheses/` contains only plausible, non-accusatory, testable leads citing `supporting_fact_ids` (and optional `supporting_analysis_ids`), `counter_evidence`, and `falsification_criteria`.
 - **Check locally BEFORE pushing:** Pull requests are public immediately—CI runs after exposure. Always run:
   - `python3 -I tools/check_conventions.py --working-tree`
   - `python3 -I -m unittest discover -s tests -v`

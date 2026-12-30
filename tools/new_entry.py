@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a blank JSON skeleton for sources/, facts/, or hypotheses/ (stdlib only)."""
+"""Generate a blank JSON skeleton for sources/, analyses/, facts/, or hypotheses/ (stdlib only)."""
 
 from __future__ import annotations
 
@@ -17,20 +17,37 @@ def make_skeleton(kind: str, entry_id: str, source_id: str | None = None) -> dic
             "title": "<FILL_TITLE>",
             "publisher": "<FILL_PUBLISHER>",
             "document_ref": "<FILL_REF>",
+            "media_kind": "document",
             "url": "https://<FILL_URL>",
+            "archive_urls": [],
             "retrieved_at": dt.date.today().isoformat(),
             "sha256": "<FILL_64_HEX_SHA256>",
             "size_bytes": 1,
             "redaction_status": "unknown",
             "status": "unverified",
         }
+    if kind == "analysis":
+        return {
+            "id": entry_id,
+            "title": "<SHORT_ANALYSIS_TITLE>",
+            "source_ids": [source_id or "SRC-<FILL>"],
+            "method": "cross-reference",
+            "scope": "<PAGE_RANGE_OR_TIMESTAMP_RANGE_OR_AREA>",
+            "tool_paths": [],
+            "reproduction_command": "<EXACT_COMMAND_TO_REPRODUCE>",
+            "findings_summary": "<CONCISE_SUMMARY_INCLUDING_NEGATIVE_RESULTS>",
+            "outcome": "inconclusive",
+            "limitations": "<KNOWN_LIMITATIONS_AND_UNCERTAINTY>",
+            "checked_candidates": [],
+        }
     if kind == "fact":
         return {
             "id": entry_id,
             "source_id": source_id or "SRC-<FILL>",
-            "location": "<PAGE_OR_SECTION>",
+            "evidence_type": "text-quote",
+            "location": "<PAGE_OR_TIMESTAMP_OR_STREAM>",
             "statement": "<DIRECT_FACTUAL_STATEMENT_NO_ACCUSATIONS>",
-            "quote": "<SHORT_VERBATIM_QUOTE>",
+            "evidence": "<SHORT_VERBATIM_QUOTE_TRANSCRIPT_OR_TOOL_OUTPUT>",
             "confidence": "low",
             "status": "unverified",
             "tags": ["needs-review"],
@@ -44,6 +61,8 @@ def make_skeleton(kind: str, entry_id: str, source_id: str | None = None) -> dic
             "rationale": "<DETAILED_REASONING_LINKING_SUPPORTING_FACTS>",
             "supporting_fact_ids": ["FACT-<FILL>"],
             "contradicting_fact_ids": [],
+            "supporting_analysis_ids": [],
+            "contradicting_analysis_ids": [],
             "counter_evidence": "<KNOWN_GAPS_OR_COUNTER_INDICATIONS>",
             "falsification_criteria": "<WHAT_WOULD_DISPROVE_OR_CONFIRM_THIS>",
             "status": "open",
@@ -52,10 +71,12 @@ def make_skeleton(kind: str, entry_id: str, source_id: str | None = None) -> dic
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Create a blank entry skeleton for sources/, facts/, or hypotheses/.")
-    parser.add_argument("kind", choices=["source", "fact", "hypothesis"])
+    parser = argparse.ArgumentParser(
+        description="Create a blank entry skeleton for sources/, analyses/, facts/, or hypotheses/."
+    )
+    parser.add_argument("kind", choices=["source", "analysis", "fact", "hypothesis"])
     parser.add_argument("--id", dest="entry_id", required=True)
-    parser.add_argument("--source-id", help="Referenced SRC-... ID (for facts)")
+    parser.add_argument("--source-id", help="Referenced SRC-... ID (for facts/analyses)")
     parser.add_argument("--write", action="store_true", help="Write directly to <kind_dir>/<id>.json")
     args = parser.parse_args(argv)
 
@@ -63,7 +84,12 @@ def main(argv: list[str] | None = None) -> int:
     rendered = json.dumps(data, indent=2) + "\n"
     if args.write:
         repo = Path(__file__).resolve().parent.parent
-        folder = {"source": "sources", "fact": "facts", "hypothesis": "hypotheses"}[args.kind]
+        folder = {
+            "source": "sources",
+            "analysis": "analyses",
+            "fact": "facts",
+            "hypothesis": "hypotheses",
+        }[args.kind]
         out_path = repo / folder / f"{args.entry_id}.json"
         if out_path.exists():
             print(f"ERROR: refusing to overwrite existing file {out_path}", file=sys.stderr)

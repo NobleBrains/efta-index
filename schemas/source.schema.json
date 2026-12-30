@@ -8,6 +8,7 @@
     "title",
     "publisher",
     "document_ref",
+    "media_kind",
     "url",
     "retrieved_at",
     "sha256",
@@ -34,9 +35,21 @@
       "minLength": 2,
       "maxLength": 120
     },
+    "media_kind": {
+      "type": "string",
+      "enum": ["document", "video", "audio", "image", "dataset", "web-record"]
+    },
     "url": {
       "type": "string",
       "pattern": "^https://[^\\s]+$"
+    },
+    "archive_urls": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^https://[^\\s]+$"
+      }
     },
     "retrieved_at": {
       "type": "string",
@@ -58,6 +71,10 @@
     "page_count": {
       "type": "integer",
       "minimum": 1
+    },
+    "duration_seconds": {
+      "type": "number",
+      "minimum": 0
     },
     "redaction_status": {
       "type": "string",

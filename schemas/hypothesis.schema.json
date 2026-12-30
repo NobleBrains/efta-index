@@ -31,7 +31,8 @@
         "timeline",
         "document-link",
         "entity-disambiguation",
-        "metadata-audit"
+        "metadata-audit",
+        "forensic-signal"
       ]
     },
     "hypothesis": {
@@ -59,6 +60,22 @@
       "items": {
         "type": "string",
         "pattern": "^FACT-[A-Z0-9-]+$"
+      }
+    },
+    "supporting_analysis_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^ANA-[A-Z0-9-]+$"
+      }
+    },
+    "contradicting_analysis_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^ANA-[A-Z0-9-]+$"
       }
     },
     "counter_evidence": {

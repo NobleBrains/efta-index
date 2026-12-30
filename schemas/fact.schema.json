@@ -6,9 +6,10 @@
   "required": [
     "id",
     "source_id",
+    "evidence_type",
     "location",
     "statement",
-    "quote",
+    "evidence",
     "confidence",
     "status",
     "tags"
@@ -22,6 +23,10 @@
       "type": "string",
       "pattern": "^SRC-[A-Z0-9-]+$"
     },
+    "evidence_type": {
+      "type": "string",
+      "enum": ["text-quote", "transcript", "visual-observation", "technical-metadata"]
+    },
     "location": {
       "type": "string",
       "minLength": 1,
@@ -32,10 +37,14 @@
       "minLength": 10,
       "maxLength": 500
     },
-    "quote": {
+    "evidence": {
       "type": "string",
       "minLength": 3,
       "maxLength": 400
+    },
+    "analysis_id": {
+      "type": "string",
+      "pattern": "^ANA-[A-Z0-9-]+$"
     },
     "date_referenced": {
       "type": "string",

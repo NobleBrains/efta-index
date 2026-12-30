@@ -93,7 +93,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     fact = json.loads(args.fact.read_text(encoding="utf-8"))
-    quote = str(fact.get("quote", ""))
+    quote = str(fact.get("evidence") or fact.get("quote") or "")
     source_text = args.text.read_text(encoding="utf-8")
 
     ok, detail = verify_quote_in_text(

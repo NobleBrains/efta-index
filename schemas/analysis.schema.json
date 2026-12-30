@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Analysis Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "source_ids",
+    "method",
+    "scope",
+    "reproduction_command",
+    "findings_summary",
+    "outcome",
+    "limitations"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^ANA-[A-Z0-9-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 160
+    },
+    "source_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^SRC-[A-Z0-9-]+$"
+      }
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "ocr-extraction",
+        "transcript-audit",
+        "video-timeline-audit",
+        "signal-forensics",
+        "metadata-audit",
+        "osm-geolocation",
+        "cross-reference",
+        "deduplication"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 200
+    },
+    "tool_paths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^tools/[A-Za-z0-9_./-]+$"
+      }
+    },
+    "reproduction_command": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 400
+    },
+    "findings_summary": {
+      "type": "string",
+      "minLength": 15,
+      "maxLength": 1500
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["confirmed", "inconclusive", "negative"]
+    },
+    "limitations": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 1000
+    },
+    "checked_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "status", "reason"],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "status": {
+            "type": "string",
+            "enum": ["matched", "excluded", "inconclusive"]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "derived_fact_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^FACT-[A-Z0-9-]+$"
+      }
+    },
+    "related_hypothesis_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^HYP-[A-Z0-9-]+$"
+      }
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  }
+}
