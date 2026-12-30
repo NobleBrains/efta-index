@@ -1,0 +1,19 @@
+{
+  "id": "SRC-EFTA02848586",
+  "nickname": "cbp-passenger-activity-2014",
+  "title": "CBP passenger activity and secondary inspection printouts (FOIA release)",
+  "publisher": "U.S. Department of Justice",
+  "document_ref": "EFTA02848586",
+  "document_type": "official-log",
+  "media_kind": "document",
+  "url": "https://www.justice.gov/epstein/files/Freedom%20of%20Information%20Act%20%28FOIA%29/Customs%20and%20Border%20Protection%20%28CBP%29/EFTA02848586.pdf",
+  "archive_urls": [],
+  "retrieved_at": "2026-12-30",
+  "sha256": "c9d5d42f1d1895ac3f2ead6821b65560dcf607638f34102c5c3f97e00b4c7274",
+  "size_bytes": 65727434,
+  "media_type": "application/pdf",
+  "page_count": 681,
+  "redaction_status": "partial",
+  "status": "unverified",
+  "notes": "The DOJ library asks for an age confirmation before download. Only pages 18, 19, 162, 163 and 379 were read. The printouts contain a date of birth and a travel document number, which must not be transcribed."
+}

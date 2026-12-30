@@ -35,6 +35,16 @@
       "name": "U.S. Government Publishing Office",
       "kind": "agency",
       "rationale": "Official publisher of public laws and other federal documents on govinfo.gov."
+    },
+    {
+      "name": "U.S. Customs and Border Protection",
+      "kind": "agency",
+      "rationale": "Federal agency that authored the released border-crossing and private-aircraft records."
+    },
+    {
+      "name": "Cyril E. King Airport",
+      "kind": "place",
+      "rationale": "Public airport on St. Thomas, U.S. Virgin Islands, named in released border and flight records."
     }
   ],
   "recurring_nicknames": []

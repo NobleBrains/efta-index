@@ -1,0 +1,19 @@
+{
+  "id": "FACT-EFTA00159209-P04-TRIPS",
+  "source_id": "SRC-EFTA00159209",
+  "document_type": "official-log",
+  "attribution": "Handwritten pilot logbook released by the U.S. Department of Justice",
+  "evidence_type": "visual-observation",
+  "location": "PDF page 4 (EFTA00159212), last ten rows",
+  "statement": "The page shows no flight of aircraft N908JE between November 25, 2006 (ABQ to TIST, flight no. 408) and January 7, 2007 (TIST to EWR, flight no. 416).",
+  "evidence": "Rows for N908JE: Nov 25, ABQ-TIST, 408; next Jan 7 (2007), TIST-EWR, 416",
+  "date_referenced": "2006",
+  "confidence": "medium",
+  "status": "unverified",
+  "tags": [
+    "pilot-logbook",
+    "travel",
+    "aircraft"
+  ],
+  "notes": "Handwriting, read from the page image. The skipped numbers 409 to 415 suggest flights logged by other crew, but this logbook does not show them."
+}
