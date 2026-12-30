@@ -14,5 +14,5 @@
     "public-law-119-38",
     "reporting"
   ],
-  "notes": "Quote checked with tools/verify_quote.py against the text rendition on federalregister.gov and compared with the PDF page."
+  "notes": "The quote stops before the notice's third item, a list of officials and politically exposed persons. Quote checked with tools/verify_quote.py against the text rendition on federalregister.gov and compared with the PDF page."
 }
