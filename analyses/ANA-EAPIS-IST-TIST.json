@@ -3,19 +3,20 @@
   "title": "IST records in the CBP printout compared with the aircraft operator's eAPIS forms",
   "source_ids": [
     "SRC-EFTA02848586",
-    "SRC-HOUSE-OVERSIGHT-004522",
-    "SRC-HOUSE-OVERSIGHT-003956"
+    "SRC-HOUSE-OVERSIGHT-004596",
+    "SRC-HOUSE-OVERSIGHT-004600",
+    "SRC-HOUSE-OVERSIGHT-004010"
   ],
   "method": "cross-reference",
-  "scope": "The 59 general-aviation records using IST in SRC-EFTA02848586 and all eAPIS forms in the two text files",
+  "scope": "The 59 IST records of SRC-EFTA02848586 and the eAPIS forms in the text files of HOUSE_OVERSIGHT_004522 and 003956 (Batch 3; not registered, they hold personal data)",
   "tool_paths": [
     "tools/eapis_forms.py",
     "tools/cbp_crossings.py"
   ],
-  "reproduction_command": "python3 -I tools/eapis_forms.py --text ~/.cache/efta-index/text/HOUSE_OVERSIGHT_004522.txt ~/.cache/efta-index/text/HOUSE_OVERSIGHT_003956.txt --compare-cbp ~/.cache/efta-index/text/SRC-EFTA02848586.txt",
+  "reproduction_command": "python3 -I tools/eapis_forms.py --text ~/.cache/efta-index/text/HOUSE_OVERSIGHT_004/HOUSE_OVERSIGHT_004522.txt ~/.cache/efta-index/text/HOUSE_OVERSIGHT_004/HOUSE_OVERSIGHT_003956.txt --compare-cbp ~/.cache/efta-index/text/SRC-EFTA02848586.txt",
   "findings_summary": "For 30 of the 59 IST records there is a form of the same aircraft, type (departure or arrival) and day. All 30 name TIST where the CBP record says IST; none names another airport there. Nine of them are among the 12 dates that the earlier comparison (ANA-CBP-IST-TIST-CODES) could support only by the position of the code. The other end, which the CBP records give as XXX, is named on the forms as an airport on the U.S. mainland, in Puerto Rico or on a Caribbean island (one is unreadable). None of the forms read names a Turkish airport. With the earlier sources, 56 of the 59 dates now have a same-day St. Thomas entry.",
   "outcome": "confirmed",
-  "limitations": "29 records have no readable form of the same day. The forms were filed before the flights and state plans. The text files are OCR of printed forms; airport codes other than TIST can be misread (one TFFJ reads as TFRI). Page images were compared for four forms of December 31, 2012 to January 4, 2013 and for those of December 2010 and January 2011 only. Tail numbers that the CBP text misreads do not match.",
+  "limitations": "29 records have no readable form of the same day. The CBP general-aviation records are probably generated from these same filings, so the match shows how CBP's codes relate to the filed codes; it is no independent proof of where an aircraft was. Forms were filed before the flights. The text files are OCR; codes other than TIST can be misread (one TFFJ reads as TFRI, one KEWR is unreadable). Page images were compared for some forms only. Tail numbers that the CBP text misreads do not match.",
   "metrics": {
     "ist_records": 59,
     "matched_tist": 30,
@@ -25,9 +26,9 @@
     "dates_with_st_thomas_entry": 56
   },
   "derived_fact_ids": [
-    "FACT-HOUSE-OVERSIGHT-004522-DEP-20101222",
-    "FACT-HOUSE-OVERSIGHT-004522-DEP-20101221",
-    "FACT-HOUSE-OVERSIGHT-003956-ARR-20130930"
+    "FACT-HOUSE-OVERSIGHT-004596-DEP",
+    "FACT-HOUSE-OVERSIGHT-004600-DEP",
+    "FACT-HOUSE-OVERSIGHT-004010-ARR"
   ],
   "related_hypothesis_ids": [
     "HYP-CBP-IST-IS-TIST"

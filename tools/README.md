@@ -10,7 +10,7 @@ Reusable, deterministic CLI tools for `efta-index`. Every tool uses **only the P
 | `verify_quote.py` | Check whether `fact.evidence` appears in a locally extracted text file (exact, normalized, or guarded fuzzy match that still enforces matching digits and negation words) | `python3 -I tools/verify_quote.py --fact facts/FACT-EFTA00000001-P01.json --text ~/.cache/efta-index/text/SRC-EFTA00000001.txt` |
 | `cbp_crossings.py` | Summarize airport codes in locally extracted CBP `PQH API/HIT DATA` printouts and list same-day site queries; prints no names, birth dates, or document numbers, and skips pages whose labels and values do not pair up | `python3 -I tools/cbp_crossings.py --text ~/.cache/efta-index/text/SRC-EFTA02848586.txt --code IST --site A511 --site A512` |
 | `new_entry.py` | Print or write a blank JSON skeleton for `source`, `analysis`, `fact`, or `hypothesis` | `python3 -I tools/new_entry.py analysis --id ANA-OSM-0001 --source-id SRC-DOJ-0001` |
-| `eapis_forms.py` | List flights from locally extracted eAPIS arrival and departure forms, or compare them with CBP records that use an airport code; prints no passenger or crew data | `python3 -I tools/eapis_forms.py --text ~/.cache/efta-index/text/HOUSE_OVERSIGHT_004522.txt --airport TIST` |
+| `eapis_forms.py` | List flights from locally extracted eAPIS arrival and departure forms, or compare them with CBP records that use an airport code; prints no passenger or crew data | `python3 -I tools/eapis_forms.py --text ~/.cache/efta-index/text/HOUSE_OVERSIGHT_004/HOUSE_OVERSIGHT_004522.txt --airport TIST` |
 
 ## Planned / Future Repertoire (Build as Needed)
 
