@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import re
 import shlex
@@ -206,6 +207,16 @@ def validate_value(value: Any, schema: dict[str, Any], path: str = "$") -> list[
     return errors
 
 
+def is_calendar_date(value: str) -> bool:
+    """Accept YYYY, YYYY-MM, or YYYY-MM-DD only if the date exists."""
+    parts = [int(part) for part in value.split("-")]
+    try:
+        dt.date(*parts, *[1] * (3 - len(parts)))
+    except ValueError:
+        return False
+    return True
+
+
 def load_schemas(repo: Path) -> dict[str, dict[str, Any]]:
     schemas: dict[str, dict[str, Any]] = {}
     for folder, filename in SCHEMA_DIRS.items():
@@ -385,6 +396,11 @@ def check_record_and_load(
     for err in schema_errors:
         errors.append(f"{rel_path}: schema error: {err}")
     if isinstance(data, dict):
+        for field in ("retrieved_at", "date_referenced"):
+            value = data.get(field)
+            # Malformed values are already reported as schema errors.
+            if isinstance(value, str) and re.fullmatch(r"[0-9]{4}(-[0-9]{2}){0,2}", value) and not is_calendar_date(value):
+                errors.append(f"{rel_path}: $.{field}: not a real calendar date")
         if isinstance(data.get("id"), str):
             expected_stem = Path(name).stem
             if data["id"] != expected_stem:

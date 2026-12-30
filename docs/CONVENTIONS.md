@@ -46,6 +46,7 @@ Every record file is named `<id>.json` and its filename stem must exactly match 
 
 - Never checks out or executes untrusted PR code; in git diff mode it reads changed blobs via `git show <ref>:<path>`.
 - Rejects forbidden binary/media extensions, disallowed extensions, oversized files, symlinks, NUL bytes, renamed PDFs, and disallowed top-level paths.
+- Rejects dates in `retrieved_at` and `date_referenced` that do not exist in the calendar.
 - Validates `sources/`, `analyses/`, `facts/`, `hypotheses/`, and `schemas/allowed_names.json` against their JSON Schemas, rejects unfilled placeholders (`<FILL...>`, `TBD`), enforces unique source `nickname`s, and blocks `archive_urls` on replaced sources with `victim-or-pii-redaction` or `unknown` reason.
 - Restricts `analyses/*.json` `reproduction_command` to `python3 -I tools/<existing_script>.py ...` with zero shell metacharacters.
 - Scans **every individual commit** in `merge_base..head` (added/modified blobs, commit messages, author/committer noreply email) plus the PR body for PII patterns (including JSON-decoded strings). Logs **only file path, line number, and rule name**—never the matched value.
