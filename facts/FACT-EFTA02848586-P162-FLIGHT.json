@@ -1,0 +1,19 @@
+{
+  "id": "FACT-EFTA02848586-P162-FLIGHT",
+  "source_id": "SRC-EFTA02848586",
+  "document_type": "official-log",
+  "attribution": "U.S. Customs and Border Protection, PQH API/HIT DATA printout dated 042814",
+  "evidence_type": "visual-observation",
+  "location": "PDF page 162 (EFTA02848747)",
+  "statement": "For the query of December 23, 2006, the printout gives the carrier code ZZ ('unknown airline code') and the flight or vessel number N908.",
+  "evidence": "CARRIER CODE : ZZ; FLT/VES NUMBER : N908",
+  "date_referenced": "2006-12-23",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "border-record",
+    "travel",
+    "aircraft"
+  ],
+  "notes": "The text layer splits these fields, so they were read from the page image. N908 fits the registration N908JE in SRC-EFTA00159209, but the printout does not spell it out."
+}

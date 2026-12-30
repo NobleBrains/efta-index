@@ -1,0 +1,19 @@
+{
+  "id": "FACT-EFTA02848586-P162-QUERY",
+  "source_id": "SRC-EFTA02848586",
+  "document_type": "official-log",
+  "attribution": "U.S. Customs and Border Protection, PQH API/HIT DATA printout dated 042814",
+  "evidence_type": "text-quote",
+  "location": "PDF page 162 (EFTA02848747); also listed on page 19 (EFTA02848604)",
+  "statement": "The printout lists a query on Jeffrey Epstein dated December 23, 2006, time 1018, at the site 'A511-CBP-CYRIL E [redacted], INTL'.",
+  "evidence": "122306 1018 CUS",
+  "date_referenced": "2006-12-23",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "border-record",
+    "travel",
+    "date"
+  ],
+  "notes": "The site name fits Cyril E. King Airport on St. Thomas; one word is redacted on this page. The printout does not state the time zone or the airport of departure. Quote checked with tools/verify_quote.py against the PDF text layer and compared with the page image."
+}

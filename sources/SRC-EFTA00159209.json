@@ -1,0 +1,19 @@
+{
+  "id": "SRC-EFTA00159209",
+  "nickname": "pilot-logbook-from-2006",
+  "title": "Handwritten pilot logbook (27 pages, starting in 2006)",
+  "publisher": "U.S. Department of Justice",
+  "document_ref": "EFTA00159209",
+  "document_type": "official-log",
+  "media_kind": "document",
+  "url": "https://www.justice.gov/epstein/files/DataSet%209/EFTA00159209.pdf",
+  "archive_urls": [],
+  "retrieved_at": "2026-12-30",
+  "sha256": "4ef7d08bfd093264a4f1b43fb684c846c3df25bb4caf0ac8ea0481fe2335f05b",
+  "size_bytes": 5551132,
+  "media_type": "application/pdf",
+  "page_count": 27,
+  "redaction_status": "partial",
+  "status": "unverified",
+  "notes": "The DOJ library asks for an age confirmation before download. Only page 4 was read closely. The remarks column lists passengers, partly redacted; those names are not transcribed. It logs one pilot's flights, so a missing flight does not mean the aircraft did not fly."
+}
