@@ -45,7 +45,7 @@
   "supporting_analysis_ids": [
     "ANA-CBP-QUERY-TIME-ZONE"
   ],
-  "counter_evidence": "The printout states no time zone and no CBP document saying so has been found. Six winter departures with filed eAPIS times point the other way: five queries fall after the filed departure when read as Eastern. One daylight saving query lies 99 minutes before takeoff, so a single winter pair cannot decide; the argument rests on the whole set. Two of six queries tested blind missed the window by 2 minutes. Several departures have no query at all.",
+  "counter_evidence": "The printout states no time zone and no CBP document saying so has been found. Six winter departures with filed eAPIS times point the other way: five queries fall after the filed departure when read as Eastern. One daylight saving query lies 99 minutes before takeoff, so a single winter pair cannot decide; the argument rests on the whole set. Two of six queries tested blind missed the window by 2 minutes. Several departures have no query at all. Recorded A512 takeoffs cover only 30 July 2007 to 24 June 2008; applying the rule at A512 to later years is an inference from the A511 pairs of 2011 and 2013. Eight A512 queries of 2007 (03-20, 05-28, 06-05, 07-09, 07-17, 08-13, 08-27, 09-30) have no N909JE departure that day; all fall in daylight saving time and cannot decide.",
   "falsification_criteria": "A query on St. Thomas that, read as Eastern time, comes well before a recorded landing or well after a recorded takeoff of the passenger's aircraft, or a CBP document naming another time zone for this printout, would refute this.",
   "status": "supported",
   "notes": "Says nothing about other sites or other printouts."

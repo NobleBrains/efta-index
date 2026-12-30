@@ -23,7 +23,7 @@
     "SRC-HOUSE-OVERSIGHT-006199"
   ],
   "method": "cross-reference",
-  "scope": "Queries at sites A511 and A512 paired with the same day's arrival or departure at TIST in a manifest or eAPIS form",
+  "scope": "A511 and A512 queries paired with a same-day TIST arrival or departure in a manifest or eAPIS form. Recorded A512 takeoffs cover only 30 July 2007 to 24 June 2008.",
   "tool_paths": [
     "tools/time_offsets.py"
   ],
