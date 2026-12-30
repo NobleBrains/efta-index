@@ -103,6 +103,72 @@ class TestVerifyQuote(unittest.TestCase):
         self.assertFalse(ok_neg, detail_neg)
         self.assertIn("negation token mismatch", detail_neg)
 
+    def test_rejects_empty_evidence_in_every_mode(self) -> None:
+        for quote in ("", "  \n"):
+            for kwargs in ({}, {"exact": True}, {"fuzzy_threshold": 0.0}):
+                with self.subTest(quote=quote, kwargs=kwargs):
+                    ok, detail = vq.verify_quote_in_text(quote, "Synthetic text.", **kwargs)
+                    self.assertFalse(ok, detail)
+                    self.assertIn("empty", detail)
+
+    def test_rejects_partial_token_matches(self) -> None:
+        cases = [
+            ("16 pages", "The binder has 3116 pages."),
+            ("page 1", "See page 12."),
+            ("316 pages", "The binder has 3,316 pages."),
+            ("5 pages", "An average of 1.5 pages."),
+            ("exactly 3", "It lists exactly 3,316 pages."),
+            ("able to attend", "The clerk was unable to attend."),
+            ("the clerk can", "Here the clerk can't attend."),
+            ("the clerk can", "Here the clerk can\u2019t attend."),
+        ]
+        for quote, text in cases:
+            for exact in (False, True):
+                with self.subTest(quote=quote, exact=exact):
+                    ok, detail = vq.verify_quote_in_text(quote, text, exact=exact)
+                    self.assertFalse(ok, detail)
+
+    def test_fuzzy_guard_sees_whole_numbers(self) -> None:
+        for quote, text in (("16 pages", "The binder has 3116 pages."), ("5 pages", "An average of 1.5 pages.")):
+            with self.subTest(quote=quote):
+                ok, detail = vq.verify_quote_in_text(quote, text, fuzzy_threshold=0.90)
+                self.assertFalse(ok, detail)
+                self.assertIn("digit/number mismatch", detail)
+
+    def test_finds_whole_token_match_after_partial_one(self) -> None:
+        text = "Volume 3116 pages; index 16 pages, page 1."
+        for quote in ("16 pages", "page 1", "index 16 pages, page 1."):
+            for exact in (False, True):
+                with self.subTest(quote=quote, exact=exact):
+                    ok, detail = vq.verify_quote_in_text(quote, text, exact=exact)
+                    self.assertTrue(ok, detail)
+
+    def test_line_break_hyphen_may_be_kept_or_dropped(self) -> None:
+        text = "A well-\nknown infor-\n  mation desk opened."
+        for quote in ("a well-known information desk", "a wellknown information desk", "well-\nknown infor-\nmation"):
+            with self.subTest(quote=quote):
+                ok, detail = vq.verify_quote_in_text(quote, text)
+                self.assertTrue(ok, detail)
+        # A word fragment after a break is still a fragment ("un-/able" must not verify "able").
+        ok, detail = vq.verify_quote_in_text("able to attend", "The clerk was un-\nable to attend.")
+        self.assertFalse(ok, detail)
+
+    def test_dashes_at_line_breaks_are_kept(self) -> None:
+        for text in ("The office shall\u2014\n(1) file it.", "The office shall--\n(1) file it."):
+            for quote in ("shall\u2014(1) file it", "shall\u2014 (1) file it"):
+                with self.subTest(text=text, quote=quote):
+                    ok, detail = vq.verify_quote_in_text(quote, text)
+                    self.assertTrue(ok, detail)
+        ok, detail = vq.verify_quote_in_text("the filemaker", "The file\u2014\nmaker unknown.")
+        self.assertFalse(ok, detail)
+
+    def test_line_break_never_joins_digits(self) -> None:
+        text = "Range 10-\n12 applies."
+        ok, detail = vq.verify_quote_in_text("range 10-12", text)
+        self.assertTrue(ok, detail)
+        ok, detail = vq.verify_quote_in_text("range 1012", text)
+        self.assertFalse(ok, detail)
+
 
 if __name__ == "__main__":
     unittest.main()
