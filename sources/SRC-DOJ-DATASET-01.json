@@ -1,0 +1,18 @@
+{
+  "id": "SRC-DOJ-DATASET-01",
+  "nickname": "doj-dataset-01",
+  "title": "DOJ Epstein Files Transparency Act Disclosures - Data Set 1 (VOL00001)",
+  "publisher": "U.S. Department of Justice",
+  "document_ref": "VOL00001 (EFTA00000001-EFTA00003158)",
+  "document_type": "index-or-manifest",
+  "media_kind": "dataset",
+  "url": "https://www.justice.gov/epstein/doj-disclosures",
+  "archive_urls": [],
+  "retrieved_at": "2026-12-30",
+  "sha256": "26cf803105093fdc69a34ec1ef2c43e274771ac7dd1bb4a5e89027622afa0355",
+  "size_bytes": 1315142067,
+  "media_type": "application/zip",
+  "redaction_status": "partial",
+  "status": "unverified",
+  "notes": "Downloaded manually via the DOJ Epstein Library portal (which uses an interactive age gate) and hashed locally outside Git via tools/fetch_source.py --file. Contains VOL00001/DATA/VOL00001.DAT, VOL00001/DATA/VOL00001.OPT, and 3,142 single-page PDFs under VOL00001/IMAGES/."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "FACT-DOJ-DS01-MANIFEST-GAP",
+  "source_id": "SRC-DOJ-DATASET-01",
+  "document_type": "index-or-manifest",
+  "attribution": "U.S. Department of Justice VOL00001 Concordance/Opticon load files (VOL00001.DAT, VOL00001.OPT)",
+  "evidence_type": "technical-metadata",
+  "location": "VOL00001/DATA/VOL00001.DAT, VOL00001/DATA/VOL00001.OPT, VOL00001/IMAGES/",
+  "statement": "In the Data Set 1 ZIP archive (VOL00001), both load-file manifests list 3,158 Bates IDs (EFTA00000001-EFTA00003158), whereas 3,142 PDF files are present; 16 listed Bates IDs have no corresponding PDF in the archive.",
+  "evidence": "dat_rows=3158, opt_rows=3158, pdf_files=3142, missing(16): EFTA00000164, EFTA00000165, EFTA00000167, EFTA00000229, EFTA00000384, EFTA00000468, EFTA00000656, EFTA00000657, EFTA00001051, EFTA00001052, EFTA00001053, EFTA00001055, EFTA00001056, EFTA00001124, EFTA00001423, EFTA00001424",
+  "analysis_id": "ANA-DOJ-DS01-MANIFEST-AUDIT",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "doj",
+    "dataset-1",
+    "vol00001",
+    "manifest-audit",
+    "missing-files"
+  ],
+  "notes": "Status remains 'unverified' until an independent second reviewer reproduces the hash and manifest count on their own copy of Data Set 1."
+}
