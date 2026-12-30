@@ -1,9 +1,9 @@
 {
   "id": "HYP-CBP-QUERY-TIMES-EASTERN",
-  "title": "Query times at site A511 in the CBP printout are U.S. Eastern time, not local time",
+  "title": "St. Thomas query times at sites A511 and A512 in the CBP printout are U.S. Eastern time, not local time",
   "category": "metadata-audit",
-  "hypothesis": "The times of day of the officer queries at site A511 (St. Thomas) in SRC-EFTA02848586 are U.S. Eastern time (EST or EDT), although St. Thomas is on Atlantic Standard Time all year.",
-  "rationale": "A query made when a passenger is processed should come after the aircraft lands. Read as Eastern time, seven queries lie close to the arrival of the same aircraft in all seasons. Read as local time, the offset jumps with U.S. daylight saving time, and all winter queries come well before the landing. In winter the local time on St. Thomas is one hour ahead of the printed time.",
+  "hypothesis": "The times of day of the officer queries at sites A511 and A512 (St. Thomas) in SRC-EFTA02848586 are U.S. Eastern time (EST or EDT), although St. Thomas is on Atlantic Standard Time all year.",
+  "rationale": "A query made when a passenger is processed should lie close to the flight. Read as Eastern time, A511 queries lie close to the arrival and A512 preclearance queries 13 to 45 minutes before takeoff in winter and summer alike, with one 99-minute case. Read as local time, both offsets jump by an hour when U.S. daylight saving time ends and starts. In winter the local time on St. Thomas is one hour ahead of the printed time.",
   "supporting_fact_ids": [
     "FACT-HOUSE-OVERSIGHT-005778-TRIP",
     "FACT-HOUSE-OVERSIGHT-005649-TRIP",
@@ -18,13 +18,35 @@
     "FACT-EFTA02848586-P324-QUERY",
     "FACT-EFTA02848586-P323-QUERY",
     "FACT-EFTA02848586-P320-QUERY",
-    "FACT-EFTA02848586-P314-QUERY"
+    "FACT-EFTA02848586-P314-QUERY",
+    "FACT-HOUSE-OVERSIGHT-005626-TRIP",
+    "FACT-EFTA02848586-P145-QUERY",
+    "FACT-HOUSE-OVERSIGHT-005628-TRIP",
+    "FACT-EFTA02848586-P146-QUERY",
+    "FACT-HOUSE-OVERSIGHT-005635-TRIP",
+    "FACT-EFTA02848586-P148-QUERY",
+    "FACT-HOUSE-OVERSIGHT-005637-TRIP",
+    "FACT-EFTA02848586-P142-QUERY",
+    "FACT-HOUSE-OVERSIGHT-005640-TRIP",
+    "FACT-EFTA02848586-P143-QUERY",
+    "FACT-HOUSE-OVERSIGHT-005646-TRIP",
+    "FACT-EFTA02848586-P144-QUERY",
+    "FACT-HOUSE-OVERSIGHT-006182-TRIP",
+    "FACT-EFTA02848586-P138-QUERY",
+    "FACT-HOUSE-OVERSIGHT-006184-TRIP",
+    "FACT-EFTA02848586-P139-QUERY",
+    "FACT-HOUSE-OVERSIGHT-006190-TRIP",
+    "FACT-EFTA02848586-P136-QUERY",
+    "FACT-HOUSE-OVERSIGHT-006195-TRIP",
+    "FACT-EFTA02848586-P137-QUERY",
+    "FACT-HOUSE-OVERSIGHT-006199-TRIP",
+    "FACT-EFTA02848586-P134-QUERY"
   ],
   "supporting_analysis_ids": [
     "ANA-CBP-QUERY-TIME-ZONE"
   ],
-  "counter_evidence": "Queries at site A512 (preclearance) were not used and point the other way: of six winter departures with a form, five queries fall after the filed departure when read as Eastern time, four before it when read as local time (table in the analysis). The printout states no time zone and no CBP document saying so has been found. Only two A511 pairs fall in summer. Five arrival times are estimates filed in advance.",
-  "falsification_criteria": "A query on St. Thomas that, read as Eastern time, comes well before a recorded landing of the passenger's aircraft, or a CBP document naming another time zone for this printout, would refute this.",
+  "counter_evidence": "The printout states no time zone and no CBP document saying so has been found. Six winter departures with filed eAPIS times point the other way: five queries fall after the filed departure when read as Eastern. One daylight saving query lies 99 minutes before takeoff, so a single winter pair cannot decide; the argument rests on the whole set. Two of six queries tested blind missed the window by 2 minutes. Several departures have no query at all.",
+  "falsification_criteria": "A query on St. Thomas that, read as Eastern time, comes well before a recorded landing or well after a recorded takeoff of the passenger's aircraft, or a CBP document naming another time zone for this printout, would refute this.",
   "status": "supported",
-  "notes": "Says nothing about site A512 or other sites. A company manifest with a recorded takeoff on an A512 query date in winter would test whether the rule holds there."
+  "notes": "Says nothing about other sites or other printouts."
 }

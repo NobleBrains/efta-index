@@ -1,0 +1,20 @@
+{
+  "id": "FACT-HOUSE-OVERSIGHT-005637-TRIP",
+  "source_id": "SRC-HOUSE-OVERSIGHT-005637",
+  "document_type": "index-or-manifest",
+  "attribution": "Passenger manifest form headed HYPERION AIR, INC., published by the U.S. House Committee on Oversight and Government Reform",
+  "evidence_type": "visual-observation",
+  "location": "HOUSE_OVERSIGHT_005637, single page",
+  "statement": "The manifest lists trip 1973 of aircraft N909JE on December 4, 2007 from TIST (St. Thomas) to PBI (West Palm Beach), departing at 8:24 AM and arriving at 9:57 AM.",
+  "evidence": "N909JE; FROM TIST; TO PBI; 8:24 AM; 9:57 AM; Trip Number 1973; Flight Time 2+33",
+  "analysis_id": "ANA-CBP-QUERY-TIME-ZONE",
+  "date_referenced": "2007-12-04",
+  "confidence": "medium",
+  "status": "unverified",
+  "tags": [
+    "flight-manifest",
+    "travel",
+    "aircraft"
+  ],
+  "notes": "Handwriting on a printed form, read from the image. Jeffrey Epstein is the printed first passenger."
+}

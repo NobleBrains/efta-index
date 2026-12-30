@@ -1,0 +1,20 @@
+{
+  "id": "FACT-HOUSE-OVERSIGHT-006190-TRIP",
+  "source_id": "SRC-HOUSE-OVERSIGHT-006190",
+  "document_type": "index-or-manifest",
+  "attribution": "Passenger manifest form headed HYPERION AIR, INC., published by the U.S. House Committee on Oversight and Government Reform",
+  "evidence_type": "visual-observation",
+  "location": "HOUSE_OVERSIGHT_006190, single page",
+  "statement": "The manifest lists trip 1993 of aircraft N909JE on February 5, 2008 from TIST (St. Thomas) to TEB (Teterboro), departing at 1:10 PM and arriving at 4:12 PM.",
+  "evidence": "N909JE; FROM TIST; TO TEB; 1:10 PM; 4:12 PM; Trip Number 1993; Flight Time 4+02",
+  "analysis_id": "ANA-CBP-QUERY-TIME-ZONE",
+  "date_referenced": "2008-02-05",
+  "confidence": "medium",
+  "status": "unverified",
+  "tags": [
+    "flight-manifest",
+    "travel",
+    "aircraft"
+  ],
+  "notes": "Handwriting on a printed form, read from the image. Jeffrey Epstein is the printed first passenger."
+}

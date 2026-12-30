@@ -1,6 +1,6 @@
 {
   "id": "ANA-CBP-QUERY-TIME-ZONE",
-  "title": "Time zone of the site A511 query times in the CBP printout, tested against arrival times",
+  "title": "Time zone of the St. Thomas query times in the CBP printout, tested against arrival and takeoff times",
   "source_ids": [
     "SRC-EFTA02848586",
     "SRC-HOUSE-OVERSIGHT-005778",
@@ -9,17 +9,28 @@
     "SRC-HOUSE-OVERSIGHT-004522",
     "SRC-HOUSE-OVERSIGHT-004030",
     "SRC-HOUSE-OVERSIGHT-004015",
-    "SRC-HOUSE-OVERSIGHT-004000"
+    "SRC-HOUSE-OVERSIGHT-004000",
+    "SRC-HOUSE-OVERSIGHT-005626",
+    "SRC-HOUSE-OVERSIGHT-005628",
+    "SRC-HOUSE-OVERSIGHT-005635",
+    "SRC-HOUSE-OVERSIGHT-005637",
+    "SRC-HOUSE-OVERSIGHT-005640",
+    "SRC-HOUSE-OVERSIGHT-005646",
+    "SRC-HOUSE-OVERSIGHT-006182",
+    "SRC-HOUSE-OVERSIGHT-006184",
+    "SRC-HOUSE-OVERSIGHT-006190",
+    "SRC-HOUSE-OVERSIGHT-006195",
+    "SRC-HOUSE-OVERSIGHT-006199"
   ],
   "method": "cross-reference",
-  "scope": "Queries at site A511 whose date has an arrival of the same aircraft at TIST in a manifest or eAPIS form",
+  "scope": "Queries at sites A511 and A512 paired with the same day's arrival or departure at TIST in a manifest or eAPIS form",
   "tool_paths": [
     "tools/time_offsets.py"
   ],
   "reproduction_command": "python3 -I tools/time_offsets.py --analysis analyses/ANA-CBP-QUERY-TIME-ZONE.json",
-  "findings_summary": "Seven queries at site A511 could be paired with an arrival of the same aircraft. Read as U.S. Eastern time, the queries lie between 8 minutes before and 26 minutes after the arrival, in winter and in summer. Read as St. Thomas time, the five winter queries lie 34 to 68 minutes before the arrival, while the two summer queries, when both zones agree, lie 17 and 26 minutes after it. On November 20, 2005 the reading as local time would put the query 12 minutes before the aircraft left Antigua. The manifest times are local: for trips 414 and 415, departure time, flight time and time zones give the written arrival times to the minute.",
+  "findings_summary": "Read as U.S. Eastern time, the queries fit in every season. Seven A511 arrival queries lie 8 minutes before to 26 minutes after the arrival. Eleven winter A512 (preclearance) queries lie 13 to 30 minutes before the recorded takeoff of N909JE, like eleven queries in daylight saving time (15 to 45 minutes, once 99), when both readings agree. Read as St. Thomas time, the winter A512 queries would lie 73 to 90 minutes before takeoff and the winter A511 queries 34 to 68 minutes before arrival. Manifest times are local: on the eleven winter departure pages, the clock difference plus one hour equals the written flight time within a minute. A window of 15 to 45 minutes, taken from the 2008 pairs, was written down for six late-2007 queries before those pages were opened: four takeoffs fell inside it, two 2 minutes before it.",
   "outcome": "confirmed",
-  "limitations": "Tested for site A511 only; most queries on St. Thomas are at A512 (preclearance). For six winter A512 departures with a form, query minus filed departure in minutes, as local / as Eastern: 2011-12-11 -28/+32, 2012-02-13 -104/-44, 2012-11-15 +3/+63, 2013-01-10 +8/+68, 2013-02-14 -46/+14, 2013-12-14 -50/+10. Preclearance should precede takeoff, so these lean towards local time, unless the filed departures slipped; no recorded A512 departures were checked. Only two A511 pairs fall in summer. Five arrival times were filed before the flight. November 29, 2013 is left out because several arrival forms disagree.",
+  "limitations": "Five A512 winter pairs match by date only; one query names an airline flight. The 11 daylight saving pairs are read from page images not registered as sources. Six winter A512 eAPIS departures (filed, not recorded times) lean the other way: query minus departure, as local / as Eastern: 2011-12-11 -28/+32, 2012-02-13 -104/-44, 2012-11-15 +3/+63, 2013-01-10 +8/+68, 2013-02-14 -46/+14, 2013-12-14 -50/+10. No query was found for N909JE departures from TIST on 2007-02-27, 04-02, 05-01, 10-24, 10-30, 11-17 (early mornings) and 2008-03-16 (evening). Five A511 arrival times were filed before the flight. The blind window is a session record that others cannot check.",
   "metrics": {
     "pairs": [
       {
@@ -28,7 +39,8 @@
         "query": "14:47",
         "arrival_source": "manifest",
         "arrival_fact": "FACT-HOUSE-OVERSIGHT-005778-TRIP",
-        "query_fact": "FACT-EFTA02848586-P172-QUERY"
+        "query_fact": "FACT-EFTA02848586-P172-QUERY",
+        "site": "A511"
       },
       {
         "date": "2006-12-23",
@@ -36,7 +48,8 @@
         "query": "10:18",
         "arrival_source": "manifest",
         "arrival_fact": "FACT-HOUSE-OVERSIGHT-005649-TRIP",
-        "query_fact": "FACT-EFTA02848586-P162-QUERY"
+        "query_fact": "FACT-EFTA02848586-P162-QUERY",
+        "site": "A511"
       },
       {
         "date": "2011-01-07",
@@ -44,7 +57,8 @@
         "query": "09:25",
         "arrival_source": "eAPIS",
         "arrival_fact": "FACT-HOUSE-OVERSIGHT-004590-ARR",
-        "query_fact": "FACT-EFTA02848586-P347-QUERY"
+        "query_fact": "FACT-EFTA02848586-P347-QUERY",
+        "site": "A511"
       },
       {
         "date": "2013-01-04",
@@ -52,7 +66,8 @@
         "query": "17:16",
         "arrival_source": "eAPIS",
         "arrival_fact": "FACT-HOUSE-OVERSIGHT-004522-ARR",
-        "query_fact": "FACT-EFTA02848586-P324-QUERY"
+        "query_fact": "FACT-EFTA02848586-P324-QUERY",
+        "site": "A511"
       },
       {
         "date": "2013-04-14",
@@ -60,7 +75,8 @@
         "query": "17:47",
         "arrival_source": "eAPIS",
         "arrival_fact": "FACT-HOUSE-OVERSIGHT-004030-ARR",
-        "query_fact": "FACT-EFTA02848586-P323-QUERY"
+        "query_fact": "FACT-EFTA02848586-P323-QUERY",
+        "site": "A511"
       },
       {
         "date": "2013-09-10",
@@ -68,7 +84,8 @@
         "query": "18:53",
         "arrival_source": "eAPIS",
         "arrival_fact": "FACT-HOUSE-OVERSIGHT-004015-ARR",
-        "query_fact": "FACT-EFTA02848586-P320-QUERY"
+        "query_fact": "FACT-EFTA02848586-P320-QUERY",
+        "site": "A511"
       },
       {
         "date": "2013-11-14",
@@ -76,7 +93,228 @@
         "query": "15:43",
         "arrival_source": "eAPIS",
         "arrival_fact": "FACT-HOUSE-OVERSIGHT-004000-ARR",
-        "query_fact": "FACT-EFTA02848586-P314-QUERY"
+        "query_fact": "FACT-EFTA02848586-P314-QUERY",
+        "site": "A511"
+      },
+      {
+        "date": "2007-11-06",
+        "departure": "08:37",
+        "query": "07:07",
+        "site": "A512",
+        "match": "date only",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_005626",
+        "departure_fact": "FACT-HOUSE-OVERSIGHT-005626-TRIP",
+        "query_fact": "FACT-EFTA02848586-P145-QUERY"
+      },
+      {
+        "date": "2007-11-13",
+        "departure": "08:45",
+        "query": "07:32",
+        "site": "A512",
+        "match": "tail number",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_005628",
+        "departure_fact": "FACT-HOUSE-OVERSIGHT-005628-TRIP",
+        "query_fact": "FACT-EFTA02848586-P146-QUERY"
+      },
+      {
+        "date": "2007-11-26",
+        "departure": "15:19",
+        "query": "13:59",
+        "site": "A512",
+        "match": "tail number",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_005635",
+        "departure_fact": "FACT-HOUSE-OVERSIGHT-005635-TRIP",
+        "query_fact": "FACT-EFTA02848586-P148-QUERY"
+      },
+      {
+        "date": "2007-12-04",
+        "departure": "08:24",
+        "query": "07:11",
+        "site": "A512",
+        "match": "tail number (misread)",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_005637",
+        "departure_fact": "FACT-HOUSE-OVERSIGHT-005637-TRIP",
+        "query_fact": "FACT-EFTA02848586-P142-QUERY"
+      },
+      {
+        "date": "2007-12-11",
+        "departure": "16:19",
+        "query": "15:00",
+        "site": "A512",
+        "match": "date only",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_005640",
+        "departure_fact": "FACT-HOUSE-OVERSIGHT-005640-TRIP",
+        "query_fact": "FACT-EFTA02848586-P143-QUERY"
+      },
+      {
+        "date": "2007-12-18",
+        "departure": "12:04",
+        "query": "10:45",
+        "site": "A512",
+        "match": "date only",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_005646",
+        "departure_fact": "FACT-HOUSE-OVERSIGHT-005646-TRIP",
+        "query_fact": "FACT-EFTA02848586-P144-QUERY"
+      },
+      {
+        "date": "2008-01-06",
+        "departure": "11:20",
+        "query": "09:53",
+        "site": "A512",
+        "match": "date only (airline flight)",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_006182",
+        "departure_fact": "FACT-HOUSE-OVERSIGHT-006182-TRIP",
+        "query_fact": "FACT-EFTA02848586-P138-QUERY"
+      },
+      {
+        "date": "2008-01-17",
+        "departure": "08:26",
+        "query": "07:04",
+        "site": "A512",
+        "match": "date only",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_006184",
+        "departure_fact": "FACT-HOUSE-OVERSIGHT-006184-TRIP",
+        "query_fact": "FACT-EFTA02848586-P139-QUERY"
+      },
+      {
+        "date": "2008-02-05",
+        "departure": "13:10",
+        "query": "11:52",
+        "site": "A512",
+        "match": "tail number",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_006190",
+        "departure_fact": "FACT-HOUSE-OVERSIGHT-006190-TRIP",
+        "query_fact": "FACT-EFTA02848586-P136-QUERY"
+      },
+      {
+        "date": "2008-02-24",
+        "departure": "15:49",
+        "query": "14:32",
+        "site": "A512",
+        "match": "tail number",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_006195",
+        "departure_fact": "FACT-HOUSE-OVERSIGHT-006195-TRIP",
+        "query_fact": "FACT-EFTA02848586-P137-QUERY"
+      },
+      {
+        "date": "2008-03-05",
+        "departure": "08:31",
+        "query": "07:09",
+        "site": "A512",
+        "match": "tail number",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_006199",
+        "departure_fact": "FACT-HOUSE-OVERSIGHT-006199-TRIP",
+        "query_fact": "FACT-EFTA02848586-P134-QUERY"
+      },
+      {
+        "date": "2007-07-30",
+        "departure": "08:51",
+        "query": "08:34",
+        "site": "A512",
+        "match": "date only",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_005605"
+      },
+      {
+        "date": "2007-09-02",
+        "departure": "16:44",
+        "query": "15:05",
+        "site": "A512",
+        "match": "date only",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_005610"
+      },
+      {
+        "date": "2007-09-18",
+        "departure": "15:22",
+        "query": "15:05",
+        "site": "A512",
+        "match": "date only",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_005619"
+      },
+      {
+        "date": "2008-03-24",
+        "departure": "12:49",
+        "query": "12:32",
+        "site": "A512",
+        "match": "date only",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_006210"
+      },
+      {
+        "date": "2008-04-01",
+        "departure": "10:15",
+        "query": "09:59",
+        "site": "A512",
+        "match": "tail number",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_006212"
+      },
+      {
+        "date": "2008-04-15",
+        "departure": "15:27",
+        "query": "15:03",
+        "site": "A512",
+        "match": "tail number",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_006214"
+      },
+      {
+        "date": "2008-05-08",
+        "departure": "08:26",
+        "query": "08:11",
+        "site": "A512",
+        "match": "tail number",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_006223"
+      },
+      {
+        "date": "2008-05-17",
+        "departure": "08:44",
+        "query": "08:15",
+        "site": "A512",
+        "match": "tail number",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_006225"
+      },
+      {
+        "date": "2008-05-27",
+        "departure": "08:23",
+        "query": "08:03",
+        "site": "A512",
+        "match": "tail number",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_006227"
+      },
+      {
+        "date": "2008-06-11",
+        "departure": "15:37",
+        "query": "14:52",
+        "site": "A512",
+        "match": "tail number",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_006231"
+      },
+      {
+        "date": "2008-06-24",
+        "departure": "17:03",
+        "query": "16:45",
+        "site": "A512",
+        "match": "date only",
+        "departure_source": "manifest",
+        "manifest": "HOUSE_OVERSIGHT_006237"
       }
     ]
   },
@@ -94,7 +332,29 @@
     "FACT-EFTA02848586-P324-QUERY",
     "FACT-EFTA02848586-P323-QUERY",
     "FACT-EFTA02848586-P320-QUERY",
-    "FACT-EFTA02848586-P314-QUERY"
+    "FACT-EFTA02848586-P314-QUERY",
+    "FACT-HOUSE-OVERSIGHT-005626-TRIP",
+    "FACT-EFTA02848586-P145-QUERY",
+    "FACT-HOUSE-OVERSIGHT-005628-TRIP",
+    "FACT-EFTA02848586-P146-QUERY",
+    "FACT-HOUSE-OVERSIGHT-005635-TRIP",
+    "FACT-EFTA02848586-P148-QUERY",
+    "FACT-HOUSE-OVERSIGHT-005637-TRIP",
+    "FACT-EFTA02848586-P142-QUERY",
+    "FACT-HOUSE-OVERSIGHT-005640-TRIP",
+    "FACT-EFTA02848586-P143-QUERY",
+    "FACT-HOUSE-OVERSIGHT-005646-TRIP",
+    "FACT-EFTA02848586-P144-QUERY",
+    "FACT-HOUSE-OVERSIGHT-006182-TRIP",
+    "FACT-EFTA02848586-P138-QUERY",
+    "FACT-HOUSE-OVERSIGHT-006184-TRIP",
+    "FACT-EFTA02848586-P139-QUERY",
+    "FACT-HOUSE-OVERSIGHT-006190-TRIP",
+    "FACT-EFTA02848586-P136-QUERY",
+    "FACT-HOUSE-OVERSIGHT-006195-TRIP",
+    "FACT-EFTA02848586-P137-QUERY",
+    "FACT-HOUSE-OVERSIGHT-006199-TRIP",
+    "FACT-EFTA02848586-P134-QUERY"
   ],
   "related_hypothesis_ids": [
     "HYP-CBP-QUERY-TIMES-EASTERN"

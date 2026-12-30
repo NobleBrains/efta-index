@@ -24,11 +24,13 @@ class TestTimeOffsets(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             path = Path(tmpdir) / "a.json"
             path.write_text(json.dumps({"metrics": {"pairs": [
-                {"date": "2004-01-15", "arrival": "12:00", "query": "11:30"}]}}), encoding="utf-8")
+                {"date": "2004-01-15", "arrival": "12:00", "query": "11:30"},
+                {"date": "2004-01-15", "departure": "09:00", "query": "07:45"}]}}), encoding="utf-8")
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 self.assertEqual(to.main(["--analysis", str(path)]), 0)
-            self.assertIn("2004-01-15 12:00 11:30 -30 +30", out.getvalue())
+            self.assertIn("2004-01-15 arrival 12:00 11:30 -30 +30", out.getvalue())
+            self.assertIn("2004-01-15 departure 09:00 07:45 -75 -15", out.getvalue())
             path.write_text("{}", encoding="utf-8")
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(to.main(["--analysis", str(path)]), 2)
