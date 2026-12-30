@@ -304,6 +304,36 @@ class TestCheckConventions(unittest.TestCase):
             errors = cc.check_working_tree(root)
             self.assertTrue(any("$.category" in e for e in errors), errors)
 
+    def test_rejects_impossible_calendar_dates(self) -> None:
+        tmp, root = self._make_temp_repo()
+        with tmp:
+            src = valid_source()
+            fact = valid_fact()
+            source_path = root / "sources" / "SRC-SYNTH-0001.json"
+            fact_path = root / "facts" / "FACT-SYNTH-0001.json"
+
+            for value in ("2005", "2005-02", "2004-02-29"):
+                with self.subTest(valid=value):
+                    fact["date_referenced"] = value
+                    self._write_json(source_path, src)
+                    self._write_json(fact_path, fact)
+                    self.assertEqual(cc.check_working_tree(root), [])
+
+            for value in ("0000", "2005-13", "2005-00-10", "2005-02-29", "2005-01-32"):
+                with self.subTest(invalid=value):
+                    fact["date_referenced"] = value
+                    self._write_json(fact_path, fact)
+                    errors = cc.check_working_tree(root)
+                    self.assertEqual(len(errors), 1, errors)
+                    self.assertIn("$.date_referenced: not a real calendar date", errors[0])
+
+            self._write_json(fact_path, valid_fact())
+            src["retrieved_at"] = "2026-99-99"
+            self._write_json(source_path, src)
+            errors = cc.check_working_tree(root)
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("$.retrieved_at: not a real calendar date", errors[0])
+
     def test_rejects_filename_id_mismatch(self) -> None:
         tmp, root = self._make_temp_repo()
         with tmp:
