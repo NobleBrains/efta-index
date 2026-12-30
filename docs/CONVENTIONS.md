@@ -55,9 +55,10 @@ In the first two cases, set the fact to `unverified`, or to `disputed` if the ne
 
 ## Automated Checks
 
-`tools/check_conventions.py` runs both locally and in CI (`pull_request_target` and `push` to `main`) using `python3 -I` (isolated mode, stdlib only):
+`tools/check_conventions.py` runs both locally and in CI (`pull_request` and `push` to `main`) using `python3 -I` (isolated mode, stdlib only):
 
-- Never checks out or executes untrusted PR code; in git diff mode it reads changed blobs via `git show <ref>:<path>`.
+- The `conventions` job runs the checker from `main` and never checks out PR code; in git diff mode it reads changed blobs via `git show <ref>:<path>`.
+- A PR that edits `.github/workflows/` runs its own version of the workflow, so a green check proves nothing there: review such changes by hand.
 - Rejects forbidden binary/media extensions, disallowed extensions, oversized files, symlinks, NUL bytes, renamed PDFs, and disallowed top-level paths.
 - Rejects dates in `retrieved_at` and `date_referenced` that do not exist in the calendar.
 - Validates `sources/`, `analyses/`, `facts/`, `hypotheses/`, and `schemas/allowed_names.json` against their JSON Schemas, rejects unfilled placeholders (`<FILL...>`, `TBD`), enforces unique source `nickname`s, and blocks `archive_urls` on replaced sources with `victim-or-pii-redaction` or `unknown` reason.
