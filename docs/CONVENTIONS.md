@@ -23,10 +23,12 @@ Every record file is named `<id>.json` and its filename stem must exactly match 
 
 | Folder | ID Pattern | Example |
 | --- | --- | --- |
-| `sources/` | `SRC-[A-Z0-9-]+` (prefer `SRC-EFTA...` for DOJ EFTA files; optional unique `nickname`) | `SRC-EFTA00000001` |
+| `sources/` | `SRC-[A-Z0-9-]+` (prefer individual `SRC-EFTA...` files over full multi-GB DataSet ZIPs; optional unique `nickname`) | `SRC-EFTA00000001` |
 | `analyses/` | `ANA-[A-Z0-9-]+` | `ANA-OSM-0001` |
 | `facts/` | `FACT-[A-Z0-9-]+` | `FACT-EFTA00000001-P01` |
 | `hypotheses/` | `HYP-[A-Z0-9-]+` | `HYP-LOC-0001` |
+
+Prefer registering **individual files** (`SRC-EFTA...`) rather than multi-gigabyte DataSet ZIP archives: individual hashes remain stable when agencies re-redact a few files, reviewers without gigabytes of local storage can verify them, and `POLICY.md` section 3 replacement tracking stays surgical.
 
 ## Cross-References
 
