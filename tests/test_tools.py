@@ -25,8 +25,14 @@ class _BytesHandler(http.server.BaseHTTPRequestHandler):
     payload = b"%PDF-1.7\nsynthetic-primary-source-bytes"
     content_type = "application/pdf"
     advertised_length: int | None = None
+    redirect_to: str | None = None
 
     def do_GET(self) -> None:  # noqa: N802
+        if self.redirect_to and self.path.split("?", 1)[0].endswith(".pdf"):
+            self.send_response(302)
+            self.send_header("Location", self.redirect_to)
+            self.end_headers()
+            return
         self.send_response(200)
         self.send_header("Content-Type", self.content_type)
         length = self.advertised_length if self.advertised_length is not None else len(self.payload)
@@ -39,13 +45,20 @@ class _BytesHandler(http.server.BaseHTTPRequestHandler):
 
 
 class TestFetchSourceAndNewEntry(unittest.TestCase):
-    def _serve(self, payload: bytes, content_type: str = "application/pdf", advertised_length: int | None = None):
+    def _serve(
+        self,
+        payload: bytes,
+        content_type: str = "application/pdf",
+        advertised_length: int | None = None,
+        redirect_to: str | None = None,
+    ):
         class Handler(_BytesHandler):
             pass
 
         Handler.payload = payload
         Handler.content_type = content_type
         Handler.advertised_length = advertised_length
+        Handler.redirect_to = redirect_to
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -101,11 +114,51 @@ class TestFetchSourceAndNewEntry(unittest.TestCase):
                         dest,
                         allow_loopback_http=True,
                     )
-                self.assertIn("%PDF-", str(ctx.exception))
+                self.assertIn("text/html", str(ctx.exception))
                 self.assertFalse(dest.exists())
         finally:
             server.shutdown()
             server.server_close()
+
+    def test_rejects_redirect_from_pdf_url_to_html_age_gate(self) -> None:
+        server = self._serve(
+            b"<!doctype html><html>Are you 18 years of age or older?</html>",
+            content_type="text/html",
+            redirect_to="/age-verify?destination=/files/EFTA00000001.pdf",
+        )
+        port = server.server_address[1]
+        try:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                dest = Path(tmpdir) / "SRC-EFTA00000001.pdf"
+                with self.assertRaises(ValueError) as ctx:
+                    fs.fetch_and_hash(
+                        f"http://127.0.0.1:{port}/files/EFTA00000001.pdf",
+                        dest,
+                        allow_loopback_http=True,
+                    )
+                self.assertIn("age-gate", str(ctx.exception))
+                self.assertFalse(dest.exists())
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_hash_local_file_mode_and_neutral_user_agent(self) -> None:
+        self.assertNotIn("efta-index", fs.NEUTRAL_USER_AGENT.lower())
+        payload = b"%PDF-1.7\nlocal manually downloaded pdf"
+        with tempfile.TemporaryDirectory() as tmpdir:
+            local_pdf = Path(tmpdir) / "EFTA00000001.pdf"
+            local_pdf.write_bytes(payload)
+            sha, size, media_type = fs.hash_local_file(
+                local_pdf, original_url="https://example.org/EFTA00000001.pdf"
+            )
+            self.assertEqual(sha, hashlib.sha256(payload).hexdigest())
+            self.assertEqual(size, len(payload))
+            self.assertEqual(media_type, "application/pdf")
+
+            fake_pdf = Path(tmpdir) / "gate.pdf"
+            fake_pdf.write_bytes(b"<html>age gate</html>")
+            with self.assertRaises(ValueError):
+                fs.hash_local_file(fake_pdf, original_url="https://example.org/gate.pdf")
 
     def test_rejects_truncated_download_mismatching_content_length(self) -> None:
         payload = b"%PDF-1.7\nshort"

@@ -23,9 +23,9 @@ Every record file is named `<id>.json` and its filename stem must exactly match 
 
 | Folder | ID Pattern | Example |
 | --- | --- | --- |
-| `sources/` | `SRC-[A-Z0-9-]+` | `SRC-DOJ-DS09-0001` |
+| `sources/` | `SRC-[A-Z0-9-]+` (prefer `SRC-EFTA...` for DOJ EFTA files; optional unique `nickname`) | `SRC-EFTA00000001` |
 | `analyses/` | `ANA-[A-Z0-9-]+` | `ANA-OSM-0001` |
-| `facts/` | `FACT-[A-Z0-9-]+` | `FACT-DOJ-DS09-0001-P01` |
+| `facts/` | `FACT-[A-Z0-9-]+` | `FACT-EFTA00000001-P01` |
 | `hypotheses/` | `HYP-[A-Z0-9-]+` | `HYP-LOC-0001` |
 
 ## Cross-References
@@ -42,13 +42,13 @@ Every record file is named `<id>.json` and its filename stem must exactly match 
 
 ## Automated Checks
 
-`tools/check_conventions.py` runs both locally and in CI (`pull_request_target`) using `python3 -I` (isolated mode, stdlib only):
+`tools/check_conventions.py` runs both locally and in CI (`pull_request_target` and `push` to `main`) using `python3 -I` (isolated mode, stdlib only):
 
 - Never checks out or executes untrusted PR code; in git diff mode it reads changed blobs via `git show <ref>:<path>`.
-- Rejects forbidden binary/media extensions, oversized files, and disallowed top-level paths.
-- Validates every changed JSON file in `sources/`, `facts/`, and `hypotheses/` against `schemas/*.schema.json`.
-- Verifies filename/ID match and cross-reference integrity.
-- Scans added/changed text files for PII patterns (email addresses, US SSNs, phone numbers). Logs **only file path, line number, and rule name**—never the matched value.
+- Rejects forbidden binary/media extensions, disallowed extensions, oversized files, symlinks, NUL bytes, renamed PDFs, and disallowed top-level paths.
+- Validates `sources/`, `analyses/`, `facts/`, `hypotheses/`, and `schemas/allowed_names.json` against their JSON Schemas, rejects unfilled placeholders (`<FILL...>`, `TBD`), enforces unique source `nickname`s, and blocks `archive_urls` on replaced sources with `victim-or-pii-redaction` or `unknown` reason.
+- Restricts `analyses/*.json` `reproduction_command` to `python3 -I tools/<existing_script>.py ...` with zero shell metacharacters.
+- Scans **every individual commit** in `merge_base..head` (added/modified blobs, commit messages, author/committer noreply email) plus the PR body for PII patterns (including JSON-decoded strings). Logs **only file path, line number, and rule name**—never the matched value.
 
 ## Commit Messages
 

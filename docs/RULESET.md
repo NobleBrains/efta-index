@@ -24,9 +24,9 @@ Repository files such as `.github/CODEOWNERS` do **not** enforce approvals on th
 
 ## Important Practical Notes
 
-1. **You cannot approve your own PR:** With an empty bypass list and `Require review from Code Owners`, a sole maintainer will block themselves. Add at least **one second human maintainer with write access** to `.github/CODEOWNERS`.
-2. **Only approvals with write access count:** Random accounts and bot/agent accounts without write permission cannot satisfy required approvals.
-3. **Private Vulnerability Reporting:** Enable *Settings → Security → Code security → Private vulnerability reporting* so PII/redaction leaks are never posted publicly.
-4. **Workflow permissions:** Under *Settings → Actions → General*, keep default `GITHUB_TOKEN` permissions **Read repository contents** (each workflow explicitly requests only what it needs).
-5. **Merge method:** Prefer **Squash merge** (the range convention check inspects the final PR state, not intermediate commits that added and later removed a file).
-6. **Untested until pushed:** The workflows and ruleset settings in this scaffold have **not** been executed on GitHub yet—verify them with a test PR after publishing.
+1. **Private repo limitation on GitHub Free:** GitHub Branch Rulesets / Branch Protection require either **GitHub Pro/Team** (for private repositories) or a **public** repository.
+2. **You cannot approve your own PR:** With an empty bypass list and `Require review from Code Owners`, a sole maintainer will block themselves. While working solo, configure a temporary bypass for yourself; before going public with strict gates, add at least **one second human maintainer with write access** to `.github/CODEOWNERS`.
+3. **Only approvals with write access count:** Random accounts and bot/agent accounts without write permission cannot satisfy required approvals.
+4. **Private Vulnerability Reporting:** Enable *Settings → Security → Code security → Private vulnerability reporting* and replace the placeholder email in `SECURITY.md` before going public.
+5. **Workflow permissions:** Under *Settings → Actions → General*, keep default `GITHUB_TOKEN` permissions **Read repository contents**.
+6. **Merge method:** Prefer **Squash merge**. Note that in public PRs, intermediate commits can still remain accessible via PR commit refs—so always run `check_conventions.py --base origin/main --head HEAD --check-commits` **before pushing**.

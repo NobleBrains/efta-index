@@ -1,0 +1,31 @@
+{
+  "policy_summary": "Only clearly public figures, agencies, courts, institutions, and places listed here may be named directly. Recurring non-public individuals use consistent project-internal NICK-... pseudonyms. One-off bystanders use generic unassignable role labels (e.g., 'unnamed bystander', 'unnamed clerk'). Victim-identifying information is strictly prohibited.",
+  "public_figures_and_institutions": [
+    {
+      "name": "Jeffrey Epstein",
+      "kind": "public-figure",
+      "rationale": "Central subject of the publicly released federal criminal and FOIA records."
+    },
+    {
+      "name": "U.S. Department of Justice",
+      "kind": "agency",
+      "rationale": "Primary publishing federal agency under the Epstein Files Transparency Act."
+    },
+    {
+      "name": "Federal Bureau of Investigation",
+      "kind": "agency",
+      "rationale": "Federal investigative agency authoring released records."
+    },
+    {
+      "name": "Federal Bureau of Prisons",
+      "kind": "agency",
+      "rationale": "Federal agency responsible for custody and FOIA-released facility records."
+    },
+    {
+      "name": "U.S. District Court for the Southern District of New York",
+      "kind": "court",
+      "rationale": "Primary federal court publishing unsealed dockets and filings."
+    }
+  ],
+  "recurring_nicknames": []
+}

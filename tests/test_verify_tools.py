@@ -85,6 +85,24 @@ class TestVerifyQuote(unittest.TestCase):
         )
         self.assertFalse(ok_fake, detail_fake)
 
+    def test_fuzzy_rejects_wrong_year_and_missing_negation(self) -> None:
+        text = "The official log states the flight did not depart on March 14, 2006."
+        ok_year, detail_year = vq.verify_quote_in_text(
+            "The official log states the flight did not depart on March 14, 2005.",
+            text,
+            fuzzy_threshold=0.90,
+        )
+        self.assertFalse(ok_year, detail_year)
+        self.assertIn("digit/number mismatch", detail_year)
+
+        ok_neg, detail_neg = vq.verify_quote_in_text(
+            "The official log states the flight did depart on March 14, 2006.",
+            text,
+            fuzzy_threshold=0.90,
+        )
+        self.assertFalse(ok_neg, detail_neg)
+        self.assertIn("negation token mismatch", detail_neg)
+
 
 if __name__ == "__main__":
     unittest.main()

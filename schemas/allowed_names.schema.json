@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Name Allowlist & Pseudonym Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "policy_summary",
+    "public_figures_and_institutions",
+    "recurring_nicknames"
+  ],
+  "properties": {
+    "policy_summary": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 600
+    },
+    "public_figures_and_institutions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "kind", "rationale"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["public-figure", "institution", "agency", "court", "place"]
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "recurring_nicknames": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["nickname", "role", "notes"],
+        "properties": {
+          "nickname": {
+            "type": "string",
+            "pattern": "^NICK-[A-Z0-9-]+$"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 300
+          }
+        }
+      }
+    }
+  }
+}

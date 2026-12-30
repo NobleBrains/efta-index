@@ -4,10 +4,10 @@ Reusable, deterministic CLI tools for `efta-index`. Every tool uses **only the P
 
 | Tool | Purpose | Example |
 | --- | --- | --- |
-| `check_conventions.py` | Validate paths, file types, sizes, symlinks, UTF-8, JSON schemas, cross-references, PII patterns, commits, and PR bodies | `python3 -I tools/check_conventions.py --working-tree` |
-| `fetch_source.py` | Download a public HTTPS source **outside** this Git repo, verify `Content-Length` and `%PDF-` header, compute SHA-256, and print a draft `sources/` JSON record | `python3 -I tools/fetch_source.py --id SRC-DOJ-0001 --url <https-url> --title "..." --publisher "..."` |
+| `check_conventions.py` | Validate paths, extensions, sizes, symlinks, UTF-8, JSON schemas, placeholders, `reproduction_command` safety, replaced-source `archive_urls`, cross-refs, unique nicknames, per-commit PII, noreply commit emails, commits, and PR bodies | `python3 -I tools/check_conventions.py --working-tree` |
+| `fetch_source.py` | Download (or hash locally via `--file`) a public HTTPS source **outside** Git, reject HTML age-gates on PDF URLs, verify `Content-Length` & `%PDF-`, compute SHA-256, and print a `sources/` JSON skeleton | `python3 -I tools/fetch_source.py --id SRC-EFTA00000001 --url <https-url> --file ~/Downloads/EFTA00000001.pdf --title "..." --publisher "U.S. Department of Justice" --document-ref EFTA00000001` |
 | `verify_source.py` | Verify locally cached source files against `sources/*.json` (`sha256`, `size_bytes`, `%PDF-` header) | `python3 -I tools/verify_source.py --cache-dir ~/.cache/efta-index/sources` |
-| `verify_quote.py` | Check whether `fact.evidence` appears in a locally extracted text file (exact or normalized whitespace/OCR-tolerant match) | `python3 -I tools/verify_quote.py --fact facts/FACT-DOJ-0001-P01.json --text ~/.cache/efta-index/text/SRC-DOJ-0001.txt` |
+| `verify_quote.py` | Check whether `fact.evidence` appears in a locally extracted text file (exact, normalized, or guarded fuzzy match that still enforces matching digits and negation words) | `python3 -I tools/verify_quote.py --fact facts/FACT-EFTA00000001-P01.json --text ~/.cache/efta-index/text/SRC-EFTA00000001.txt` |
 | `new_entry.py` | Print or write a blank JSON skeleton for `source`, `analysis`, `fact`, or `hypothesis` | `python3 -I tools/new_entry.py analysis --id ANA-OSM-0001 --source-id SRC-DOJ-0001` |
 
 ## Planned / Future Repertoire (Build as Needed)

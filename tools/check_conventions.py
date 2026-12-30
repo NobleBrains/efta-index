@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Convention, schema, cross-reference, and PII checker (stdlib only, python3 -I safe)."""
+"""Convention, schema, cross-reference, command-safety, and per-commit PII checker (stdlib only)."""
 
 from __future__ import annotations
 
 import argparse
 import json
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -103,6 +104,15 @@ ALLOWED_EMAIL_DOMAINS = {
     "example.net",
     "users.noreply.github.com",
 }
+ALLOWED_COMMIT_EMAIL_SUFFIXES = (
+    "@users.noreply.github.com",
+)
+ALLOWED_COMMIT_EMAIL_EXACT = {
+    "noreply" + "@" + "github.com",
+}
+
+PLACEHOLDER_RE = re.compile(r"<[A-Z][A-Z0-9_ -]{2,}>|\bTBD\b|\bTODO\b|\bFIXME\b")
+SHELL_META_RE = re.compile(r"[;|&`><\r\n]|\$\(|\$\{")
 
 CONVENTIONAL_COMMIT_RE = re.compile(
     r"^(feat|fix|data|tool|docs|test|chore|revert)(\([a-z0-9_-]+\))?!?: .+"
@@ -201,6 +211,9 @@ def load_schemas(repo: Path) -> dict[str, dict[str, Any]]:
     for folder, filename in SCHEMA_DIRS.items():
         schema_path = repo / "schemas" / filename
         schemas[folder] = json.loads(schema_path.read_text(encoding="utf-8"))
+    allowed_names_schema = repo / "schemas" / "allowed_names.schema.json"
+    if allowed_names_schema.is_file():
+        schemas["allowed_names"] = json.loads(allowed_names_schema.read_text(encoding="utf-8"))
     return schemas
 
 
@@ -217,12 +230,24 @@ def _iter_json_strings(value: Any):
             yield from _iter_json_strings(item)
 
 
+def _iter_json_string_paths(value: Any, path: str = "$"):
+    if isinstance(value, str):
+        yield path, value
+    elif isinstance(value, list):
+        for idx, item in enumerate(value):
+            yield from _iter_json_string_paths(item, f"{path}[{idx}]")
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield from _iter_json_string_paths(item, f"{path}.{key}")
+
+
 def _scan_text_lines(rel_path: str, text: str, label_suffix: str = "") -> list[str]:
     errors: list[str] = []
     for line_no, line in enumerate(text.splitlines(), start=1):
         for match in EMAIL_RE.finditer(line):
+            full_email = match.group(0).lower()
             domain = match.group(1).lower()
-            if domain not in ALLOWED_EMAIL_DOMAINS:
+            if domain not in ALLOWED_EMAIL_DOMAINS and full_email not in ALLOWED_COMMIT_EMAIL_EXACT:
                 errors.append(
                     f"{rel_path}:{line_no}: PII pattern detected (email{label_suffix}) — value redacted"
                 )
@@ -300,12 +325,47 @@ def check_path_policy(rel_path: str, size_bytes: int) -> list[str]:
     return errors
 
 
+def check_reproduction_command(rel_path: str, cmd: str, all_paths: set[str]) -> list[str]:
+    errors: list[str] = []
+    if SHELL_META_RE.search(cmd):
+        return [f"{rel_path}: reproduction_command must not contain shell metacharacters or newlines"]
+    try:
+        argv = shlex.split(cmd)
+    except ValueError as exc:
+        return [f"{rel_path}: reproduction_command could not be parsed ({exc})"]
+    if len(argv) < 3 or argv[0] != "python3" or argv[1] != "-I":
+        return [f"{rel_path}: reproduction_command must invoke 'python3 -I tools/<script>.py ...'"]
+    script = argv[2]
+    if not re.fullmatch(r"tools/[A-Za-z0-9_/-]+\.py", script) or ".." in Path(script).parts:
+        return [f"{rel_path}: reproduction_command script must be a tool inside tools/*.py"]
+    if script not in all_paths:
+        errors.append(f"{rel_path}: reproduction_command references missing tool '{script}'")
+    return errors
+
+
 def check_record_and_load(
     rel_path: str,
     raw: bytes,
     schemas: dict[str, dict[str, Any]],
 ) -> tuple[list[str], str | None, dict[str, Any] | None]:
     errors: list[str] = []
+    if rel_path == "schemas/allowed_names.json" and "allowed_names" in schemas:
+        try:
+            data = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            return [f"{rel_path}: invalid JSON ({exc})"], None, None
+        for err in validate_value(data, schemas["allowed_names"]):
+            errors.append(f"{rel_path}: schema error: {err}")
+        if isinstance(data, dict):
+            seen_nicks: set[str] = set()
+            for entry in data.get("recurring_nicknames", []):
+                if isinstance(entry, dict) and isinstance(entry.get("nickname"), str):
+                    nick = entry["nickname"]
+                    if nick in seen_nicks:
+                        errors.append(f"{rel_path}: duplicate recurring nickname '{nick}'")
+                    seen_nicks.add(nick)
+        return errors, None, None
+
     parts = Path(rel_path).parts
     if len(parts) < 2 or parts[0] not in SCHEMA_DIRS:
         return errors, None, None
@@ -324,16 +384,29 @@ def check_record_and_load(
     schema_errors = validate_value(data, schemas[folder])
     for err in schema_errors:
         errors.append(f"{rel_path}: schema error: {err}")
-    if isinstance(data, dict) and isinstance(data.get("id"), str):
-        expected_stem = Path(name).stem
-        if data["id"] != expected_stem:
-            errors.append(f"{rel_path}: id '{data['id']}' does not match filename stem '{expected_stem}'")
+    if isinstance(data, dict):
+        if isinstance(data.get("id"), str):
+            expected_stem = Path(name).stem
+            if data["id"] != expected_stem:
+                errors.append(f"{rel_path}: id '{data['id']}' does not match filename stem '{expected_stem}'")
+        for field_path, text_val in _iter_json_string_paths(data):
+            if PLACEHOLDER_RE.search(text_val):
+                errors.append(f"{rel_path}: unfilled placeholder detected at {field_path}")
+        if folder == "sources" and data.get("status") == "replaced":
+            archive_urls = data.get("archive_urls") or []
+            reason = data.get("replacement_reason")
+            if archive_urls and reason in (None, "victim-or-pii-redaction", "unknown"):
+                errors.append(
+                    f"{rel_path}: archive_urls must be empty on replaced sources unless replacement_reason "
+                    "is explicitly verified as 'other-redaction' or 'technical-reupload'"
+                )
     return errors, folder, data if isinstance(data, dict) else None
 
 
 def check_cross_refs(
     all_paths: set[str],
     records_to_check: list[tuple[str, str, dict[str, Any]]],
+    all_sources: list[tuple[str, dict[str, Any]]] | None = None,
 ) -> list[str]:
     errors: list[str] = []
     source_ids = {
@@ -348,6 +421,17 @@ def check_cross_refs(
     hypothesis_ids = {
         Path(p).stem for p in all_paths if p.startswith("hypotheses/") and p.endswith(".json") and len(Path(p).parts) == 2
     }
+
+    if all_sources is not None:
+        nick_owners: dict[str, str] = {}
+        for rel_path, src in all_sources:
+            nick = src.get("nickname")
+            if isinstance(nick, str):
+                if nick in nick_owners:
+                    errors.append(f"{rel_path}: duplicate source nickname '{nick}' (already used by {nick_owners[nick]})")
+                else:
+                    nick_owners[nick] = rel_path
+
     for rel_path, folder, data in records_to_check:
         if folder == "facts":
             src_id = data.get("source_id")
@@ -371,6 +455,9 @@ def check_cross_refs(
             for tool_path in data.get("tool_paths", []):
                 if isinstance(tool_path, str) and tool_path not in all_paths:
                     errors.append(f"{rel_path}: missing referenced tool '{tool_path}'")
+            cmd = data.get("reproduction_command")
+            if isinstance(cmd, str):
+                errors.extend(check_reproduction_command(rel_path, cmd, all_paths))
         elif folder == "hypotheses":
             for key in ("supporting_fact_ids", "contradicting_fact_ids"):
                 refs = data.get(key, [])
@@ -387,16 +474,75 @@ def check_cross_refs(
     return errors
 
 
-def check_commits(repo: Path, base: str, head: str) -> list[str]:
+def _is_allowed_commit_email(email: str) -> bool:
+    lower = email.strip().lower()
+    if lower in ALLOWED_COMMIT_EMAIL_EXACT:
+        return True
+    return any(lower.endswith(suffix) for suffix in ALLOWED_COMMIT_EMAIL_SUFFIXES)
+
+
+def check_commits(repo: Path, base: str, head: str, *, check_subjects: bool = True) -> list[str]:
     errors: list[str] = []
-    output = run_git(repo, ["log", "--no-merges", "--format=%H %s", f"{base}..{head}"])
-    assert isinstance(output, str)
-    for line in output.splitlines():
-        if not line.strip():
-            continue
-        sha, subject = line.split(" ", 1)
-        if not CONVENTIONAL_COMMIT_RE.match(subject):
-            errors.append(f"commit {sha[:8]}: subject does not follow Conventional Commits: '{subject}'")
+    if check_subjects:
+        output = run_git(repo, ["log", "--no-merges", "--format=%H %s", f"{base}..{head}"])
+        assert isinstance(output, str)
+        for line in output.splitlines():
+            if not line.strip():
+                continue
+            sha, subject = line.split(" ", 1)
+            if not CONVENTIONAL_COMMIT_RE.match(subject):
+                errors.append(f"commit {sha[:8]}: subject does not follow Conventional Commits: '{subject}'")
+
+    rev_out = run_git(repo, ["rev-list", f"{base}..{head}"])
+    assert isinstance(rev_out, str)
+    for sha in [line.strip() for line in rev_out.splitlines() if line.strip()]:
+        meta = run_git(repo, ["show", "-s", "--format=%ae%x00%ce%x00%B", sha])
+        assert isinstance(meta, str)
+        parts = meta.split("\x00", 2)
+        if len(parts) == 3:
+            author_email, committer_email, msg = parts
+            if not _is_allowed_commit_email(author_email):
+                errors.append(
+                    f"commit {sha[:8]}: author email is not a GitHub noreply address — value redacted"
+                )
+            if not _is_allowed_commit_email(committer_email):
+                errors.append(
+                    f"commit {sha[:8]}: committer email is not a GitHub noreply address — value redacted"
+                )
+            errors.extend(scan_pii(f"commit:{sha[:8]}:message", msg))
+
+        diff_raw = run_git(
+            repo,
+            ["diff-tree", "--no-commit-id", "--name-status", "-r", "-m", "--first-parent", "-z", sha],
+            binary=True,
+        )
+        assert isinstance(diff_raw, bytes)
+        tokens = [t.decode("utf-8", errors="surrogateescape") for t in diff_raw.split(b"\x00") if t]
+        idx = 0
+        while idx < len(tokens):
+            status = tokens[idx]
+            idx += 1
+            if status.startswith(("R", "C")):
+                idx += 1
+                rel = tokens[idx]
+                idx += 1
+            else:
+                rel = tokens[idx]
+                idx += 1
+            if status == "D":
+                continue
+            blob_info = run_git(repo, ["ls-tree", sha, "--", rel], binary=True)
+            assert isinstance(blob_info, bytes)
+            if blob_info.startswith(b"120000 "):
+                errors.append(f"commit {sha[:8]}:{rel}: symlinks are disallowed")
+                continue
+            raw = run_git(repo, ["show", f"{sha}:{rel}"], binary=True)
+            assert isinstance(raw, bytes)
+            safety_errs, text = check_file_content_safety(f"commit {sha[:8]}:{rel}", raw)
+            errors.extend(safety_errs)
+            if text is not None:
+                errors.extend(scan_pii(f"commit {sha[:8]}:{rel}", text))
+
     return errors
 
 
@@ -426,6 +572,7 @@ def check_pr_body(pr_body_file: Path) -> list[str]:
     ai_match = re.search(r"AI-assisted:\s*(yes|no)\b", body_no_comments, re.IGNORECASE)
     if not ai_match:
         errors.append("PR body: 'AI-assisted:' must explicitly state 'yes' or 'no'")
+    errors.extend(scan_pii("PR_BODY", body))
     return errors
 
 
@@ -450,6 +597,7 @@ def check_working_tree(repo: Path) -> list[str]:
     all_paths = set(files)
     errors: list[str] = []
     records: list[tuple[str, str, dict[str, Any]]] = []
+    all_sources: list[tuple[str, dict[str, Any]]] = []
     for rel in files:
         full = repo / rel
         if full.is_symlink():
@@ -465,8 +613,10 @@ def check_working_tree(repo: Path) -> list[str]:
         errors.extend(rec_errors)
         if folder and data is not None:
             records.append((rel, folder, data))
+            if folder == "sources":
+                all_sources.append((rel, data))
         errors.extend(scan_pii(rel, text))
-    errors.extend(check_cross_refs(all_paths, records))
+    errors.extend(check_cross_refs(all_paths, records, all_sources=all_sources))
     return errors
 
 
@@ -493,6 +643,7 @@ def check_git_range(repo: Path, base: str, head: str, check_commit_msgs: bool = 
     tokens = [t.decode("utf-8", errors="surrogateescape") for t in changed_raw.split(b"\x00") if t]
     changed_files: list[str] = []
     ref_target_deleted = False
+    source_changed = False
     ref_target_prefixes = ("sources/", "analyses/", "facts/", "hypotheses/", "tools/")
     idx = 0
     while idx < len(tokens):
@@ -503,11 +654,15 @@ def check_git_range(repo: Path, base: str, head: str, check_commit_msgs: bool = 
             new_path = tokens[idx + 1]
             idx += 2
             changed_files.append(new_path)
+            if new_path.startswith("sources/"):
+                source_changed = True
             if status.startswith("R") and old_path.startswith(ref_target_prefixes):
                 ref_target_deleted = True
         else:
             path = tokens[idx]
             idx += 1
+            if path.startswith("sources/"):
+                source_changed = True
             if status == "D":
                 if path.startswith(ref_target_prefixes):
                     ref_target_deleted = True
@@ -536,6 +691,20 @@ def check_git_range(repo: Path, base: str, head: str, check_commit_msgs: bool = 
             checked_set.add(rel)
         errors.extend(scan_pii(rel, text))
 
+    all_sources: list[tuple[str, dict[str, Any]]] | None = None
+    if source_changed:
+        all_sources = []
+        for rel in sorted(all_paths):
+            if rel.startswith("sources/") and rel.endswith(".json") and len(Path(rel).parts) == 2:
+                raw = run_git(repo, ["show", f"{head}:{rel}"], binary=True)
+                assert isinstance(raw, bytes)
+                try:
+                    src_data = json.loads(raw.decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    continue
+                if isinstance(src_data, dict):
+                    all_sources.append((rel, src_data))
+
     if ref_target_deleted:
         for rel in sorted(all_paths):
             if rel in checked_set:
@@ -551,9 +720,8 @@ def check_git_range(repo: Path, base: str, head: str, check_commit_msgs: bool = 
                     folder = rel.split("/", 1)[0]
                     records_to_check.append((rel, folder, data))
 
-    errors.extend(check_cross_refs(all_paths, records_to_check))
-    if check_commit_msgs:
-        errors.extend(check_commits(repo, merge_base, head))
+    errors.extend(check_cross_refs(all_paths, records_to_check, all_sources=all_sources))
+    errors.extend(check_commits(repo, merge_base, head, check_subjects=check_commit_msgs))
     return errors
 
 

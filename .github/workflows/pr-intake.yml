@@ -38,6 +38,19 @@ jobs:
               }
             };
 
+            const isMaintainer = async (username) => {
+              try {
+                const { data: access } = await github.rest.repos.getCollaboratorPermissionLevel({
+                  owner, repo, username
+                });
+                const role = access.role_name ?? access.permission;
+                return ['admin', 'maintain', 'write'].includes(role);
+              } catch (err) {
+                core.warning(`Permission lookup failed for ${username}, applying PR limit: ${err.message}`);
+                return false;
+              }
+            };
+
             const { data: pr } = await github.rest.pulls.get({
               owner, repo, pull_number: prNumber
             });
@@ -45,19 +58,13 @@ jobs:
               return;
             }
 
-            if (isReopened) {
-              try {
-                const { data: access } = await github.rest.repos.getCollaboratorPermissionLevel({
-                  owner, repo, username: context.payload.sender.login
-                });
-                const role = access.role_name ?? access.permission;
-                if (['admin', 'maintain', 'write'].includes(role)) {
-                  await removeLimitLabel();
-                  return;
-                }
-              } catch (err) {
-                core.warning(`Permission lookup failed, applying PR limit: ${err.message}`);
-              }
+            if (await isMaintainer(pr.user.login)) {
+              if (isReopened) await removeLimitLabel();
+              return;
+            }
+            if (isReopened && (await isMaintainer(context.payload.sender.login))) {
+              await removeLimitLabel();
+              return;
             }
 
             const { data: mergedSearch } = await github.rest.search.issuesAndPullRequests({
@@ -118,7 +125,7 @@ jobs:
               '- `1–19` merged PRs: **20** open PRs at a time',
               '- `20+` merged PRs: **unlimited**',
               '',
-              'This PR has been automatically closed and labeled `open PR limit` because your current limit was reached. You can reopen it once one of your open PRs is merged or closed.'
+              'This PR has been automatically closed and labeled `open PR limit` because your current limit was reached. Because GitHub prevents authors from reopening bot-closed PRs, once one of your open PRs is merged or closed, please either comment here to ask a maintainer to reopen it or open a fresh PR.'
             ].join('\n');
 
             const comments = await github.paginate(github.rest.issues.listComments, {

@@ -25,13 +25,27 @@ jobs:
           persist-credentials: false
       - name: Fetch PR commit objects without checking out PR code
         env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          auth_header=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
           for attempt in 1 2 3 4 5; do
-            git fetch --no-tags origin "$HEAD_SHA" && exit 0
+            if git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth_header}" \
+              fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"; then
+              break
+            fi
+            if [ "$attempt" -eq 5 ]; then
+              exit 1
+            fi
             sleep $((attempt * 3))
           done
-          exit 1
+          fetched_sha=$(git rev-parse FETCH_HEAD)
+          if [ "$fetched_sha" != "$HEAD_SHA" ]; then
+            echo "::warning::FETCH_HEAD ($fetched_sha) differs from event head ($HEAD_SHA); fetching exact SHA"
+            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth_header}" \
+              fetch --no-tags origin "$HEAD_SHA"
+          fi
       - name: Write PR body to temp file safely
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
