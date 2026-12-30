@@ -1,0 +1,20 @@
+{
+  "id": "FACT-EFTA02848586-P172-QUERY",
+  "source_id": "SRC-EFTA02848586",
+  "document_type": "official-log",
+  "attribution": "U.S. Customs and Border Protection, PQH API/HIT DATA printout dated 042814",
+  "evidence_type": "text-quote",
+  "location": "PDF page 172 (EFTA02848757)",
+  "statement": "The printout lists a query on Jeffrey Epstein dated 2005-11-20, time 1447, at the site 'A511-CBP-CYRIL E [redacted], INTL', with flight number 'N908J'.",
+  "evidence": "112005 1447 CUS",
+  "analysis_id": "ANA-CBP-QUERY-TIME-ZONE",
+  "date_referenced": "2005-11-20",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "border-record",
+    "travel",
+    "date"
+  ],
+  "notes": "The printout states no time zone. Date, time and flight number compared with the page image."
+}

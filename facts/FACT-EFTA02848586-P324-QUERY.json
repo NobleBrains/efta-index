@@ -1,0 +1,20 @@
+{
+  "id": "FACT-EFTA02848586-P324-QUERY",
+  "source_id": "SRC-EFTA02848586",
+  "document_type": "official-log",
+  "attribution": "U.S. Customs and Border Protection, PQH API/HIT DATA printout dated 042814",
+  "evidence_type": "text-quote",
+  "location": "PDF page 324 (EFTA02848909)",
+  "statement": "The printout lists a query on Jeffrey Epstein dated 2013-01-04, time 1716, at the site 'A511-CBP-CYRIL E [redacted], INTL', with flight number '331'.",
+  "evidence": "010413 1716 CUS",
+  "analysis_id": "ANA-CBP-QUERY-TIME-ZONE",
+  "date_referenced": "2013-01-04",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "border-record",
+    "travel",
+    "date"
+  ],
+  "notes": "The printout states no time zone. Date, time and flight number compared with the page image."
+}
