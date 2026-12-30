@@ -1,0 +1,18 @@
+{
+  "id": "FACT-PLAW-119-38-S2C2",
+  "source_id": "SRC-PLAW-119-38",
+  "document_type": "other",
+  "attribution": "U.S. Congress, Public Law 119-38 (statutory text)",
+  "evidence_type": "text-quote",
+  "location": "PDF page 3 (139 Stat. 657), section 2(c)(2)",
+  "statement": "Section 2(c)(2) requires a written justification for all redactions, published in the Federal Register and submitted to Congress.",
+  "evidence": "All redactions must be accompanied by a written justification published in the Federal Register and submitted to Congress.",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "public-law-119-38",
+    "statute",
+    "redaction"
+  ],
+  "notes": "Quote checked with tools/verify_quote.py against the text rendition on govinfo.gov (margin notes and page markers removed) and compared with the PDF page. Records what the statute says, not whether or how it was carried out."
+}

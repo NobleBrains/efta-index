@@ -1,0 +1,18 @@
+{
+  "id": "FACT-PLAW-119-38-S3",
+  "source_id": "SRC-PLAW-119-38",
+  "document_type": "other",
+  "attribution": "U.S. Congress, Public Law 119-38 (statutory text)",
+  "evidence_type": "text-quote",
+  "location": "PDF page 3 (139 Stat. 657), section 3",
+  "statement": "Section 3 requires a report to the House and Senate Judiciary Committees within 15 days of completing the release; its first two listed items are the categories of records released and withheld and a summary of redactions.",
+  "evidence": "Within 15 days of completion of the release required under Section 2, the Attorney General shall submit to the House and Senate Committees on the Judiciary a report listing: (1) All categories of records released and withheld. (2) A summary of redactions made, including legal basis.",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "public-law-119-38",
+    "statute",
+    "reporting"
+  ],
+  "notes": "A third listed item follows on PDF page 4 and is not quoted. Quote checked with tools/verify_quote.py against the text rendition on govinfo.gov (margin notes and page markers removed) and compared with the PDF page. Records what the statute says, not whether or how it was carried out."
+}

@@ -25,6 +25,16 @@
       "name": "U.S. District Court for the Southern District of New York",
       "kind": "court",
       "rationale": "Primary federal court publishing unsealed dockets and filings."
+    },
+    {
+      "name": "U.S. Congress",
+      "kind": "institution",
+      "rationale": "Enacted the Epstein Files Transparency Act (Public Law 119-38), the statutory basis for the releases."
+    },
+    {
+      "name": "U.S. Government Publishing Office",
+      "kind": "agency",
+      "rationale": "Official publisher of public laws and other federal documents on govinfo.gov."
     }
   ],
   "recurring_nicknames": []
