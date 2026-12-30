@@ -21,7 +21,7 @@ To keep reviews manageable and ensure quality:
 | 1–19 | 20 |
 | 20+ | Unlimited |
 
-PRs opened above the limit are automatically closed by `.github/workflows/pr-intake.yml` with the `open PR limit` label. Reopen the PR after one of your open PRs is merged or closed.
+PRs opened above the limit are automatically closed with a comment by `.github/workflows/open-pr-limit.yml`. Once one of your open PRs is merged or closed, ask there for the PR to be reopened, or open a new one.
 
 ## Contribution Workflow
 

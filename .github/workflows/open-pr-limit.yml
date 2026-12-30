@@ -1,0 +1,49 @@
+name: Open PR limit
+
+# Runs with a write token on PRs from forks, so it must never check out or run PR code.
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened]
+
+permissions: {}
+
+jobs:
+  limit:
+    # Maintainers are exempt. Only they can reopen someone else's PR, so that counts as an exception they granted.
+    if: >-
+      !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association)
+      && github.event.sender.login == github.event.pull_request.user.login
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ACTION: ${{ github.event.action }}
+      AUTHOR: ${{ github.event.pull_request.user.login }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Close the PR if its author is over the limit
+        shell: bash
+        run: |
+          merged=$(gh pr list --author "$AUTHOR" --base main --state merged --limit 20 --json number --jq length)
+          case "$merged" in
+            20) echo "No limit from 20 merged PRs."; exit 0 ;;
+            0) limit=1 ;;
+            *) limit=20 ;;
+          esac
+
+          # A new PR competes only with older ones, so PRs opened together do not close each other.
+          others=$(gh api --paginate "repos/$GH_REPO/pulls?state=open&base=main&per_page=100" --jq '
+            .[] | select(.user.login == env.AUTHOR)
+            | (env.PR | tonumber) as $this
+            | select(.number < $this or (env.ACTION == "reopened" and .number != $this))
+            | .number' | wc -l)
+          echo "$merged merged, $((others)) other open, limit $limit."
+          if [ "$others" -lt "$limit" ]; then
+            exit 0
+          fi
+
+          gh pr close "$PR" --comment "Thanks for the PR! It was closed automatically because you can currently have $limit open at a time (see [CONTRIBUTING.md](https://github.com/$GH_REPO/blob/main/CONTRIBUTING.md#tiered-open-pr-limit)). This says nothing about its quality. Once one of your open PRs is merged or closed, ask here for this one to be reopened, or open a new one."
