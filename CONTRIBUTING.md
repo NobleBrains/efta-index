@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for contributing. This repository uses structured pull requests, automated convention checks, and human `CODEOWNERS` reviews.
+Thank you for contributing. This repository uses structured pull requests, automated convention checks, and human review (see [Review & Approval Tiers](#review--approval-tiers) for what is enforced today).
 
 ## Before You Start
 
@@ -38,9 +38,9 @@ PRs opened above the limit are automatically closed by `.github/workflows/pr-int
 ## Review & Approval Tiers
 
 - **Community & AI agent reviews:** Everyone may run checks, verify quotes against sources, suggest improvements, or flag problems with comments / change requests.
-- **Merge-counting approvals:** Enforced via GitHub Branch Rulesets (see [docs/RULESET.md](docs/RULESET.md)). Only human `CODEOWNERS` with write access count toward required approvals.
+- **Merge-counting approvals:** Required by the branch ruleset (see [docs/RULESET.md](docs/RULESET.md)), but the sole maintainer can currently bypass it, so a merged PR may have no approval. Only human `CODEOWNERS` with write access count toward required approvals.
 - **Change requests:** Any unresolved review conversation blocks merging until addressed and resolved.
-- **Important note for maintainers:** With required Code Owner review and an empty bypass list, a PR author cannot approve their own PR. This repository therefore requires at least two human maintainers with write access to keep changes flowing smoothly.
+- **Important note for maintainers:** With required Code Owner review and an empty bypass list, a PR author cannot approve their own PR. The bypass can only be removed once there is a second human maintainer with write access.
 
 ## Contributing Tools
 

@@ -1,13 +1,13 @@
 # efta-index
 
-A streamlined, source-grounded, pull-request-reviewed knowledge base and CLI tool repertoire for analyzing publicly released Epstein documents (Epstein Files Transparency Act / related court and agency disclosures).
+A streamlined, source-grounded, pull-request-based knowledge base and CLI tool repertoire for analyzing publicly released Epstein documents (Epstein Files Transparency Act / related court and agency disclosures).
 
 ## Principles
 
 - **Facts only, separated from hypotheses:** Direct, source-cited observations live in `facts/`. Plausible, testable leads live in `hypotheses/` with supporting evidence, counter-evidence, and explicit falsification criteria.
 - **No accusations:** Mentioning a name or entity in a document is never evidence of wrongdoing.
 - **No raw documents or victim data:** Only metadata, hashes, references, short factual quotes, and deterministic tools belong in Git. Raw PDFs, images, videos, and personal contact information are strictly prohibited.
-- **Every PR is verified:** Automated CI checks conventions, schemas, cross-references, and PII patterns. Human `CODEOWNERS` must approve merges under GitHub Branch Rulesets.
+- **Every PR is checked by CI, not yet by a second person:** CI checks conventions, schemas, cross-references, and PII patterns. It cannot tell whether a quote is really in the source, whether a name may be used, or whether a text accuses someone. That needs human review, but the project currently has one maintainer, who can merge without an approval. Records stay `unverified` until a second person has checked them.
 - **Tiered open PR limits:**
   - `0` merged PRs to `main` → max **1** open PR
   - `1–19` merged PRs to `main` → max **20** open PRs
