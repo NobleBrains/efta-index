@@ -1,0 +1,20 @@
+{
+  "id": "FACT-HOUSE-OVERSIGHT-004596-DEP",
+  "source_id": "SRC-HOUSE-OVERSIGHT-004596",
+  "document_type": "index-or-manifest",
+  "attribution": "eAPIS manifest of the aircraft operator, published by the U.S. House Committee on Oversight and Government Reform",
+  "evidence_type": "text-quote",
+  "location": "HOUSE_OVERSIGHT_004596, single page",
+  "statement": "The departure manifest of aircraft N722JE for December 22, 2010 names TIST (St. Thomas) as departure airport, with departure at 08:00, and TQPF (Anguilla) as arrival airport.",
+  "evidence": "Airport ID: TIST City Name: CHARLOTTE AMALIE State: VQ Local Departure Date: 12/22/2010 Local Departure Time: 08:00",
+  "analysis_id": "ANA-EAPIS-IST-TIST",
+  "date_referenced": "2010-12-22",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "flight-manifest",
+    "travel",
+    "aircraft"
+  ],
+  "notes": "The time is filed before the flight. Compared with the page image. Names and personal data on the form are not transcribed."
+}

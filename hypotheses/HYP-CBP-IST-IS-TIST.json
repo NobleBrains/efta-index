@@ -3,7 +3,7 @@
   "title": "IST in CBP private-aircraft records means St. Thomas (TIST), not Istanbul",
   "category": "metadata-audit",
   "hypothesis": "In the general-aviation records of SRC-EFTA02848586, the location code IST ('ATATURK') is the ICAO code TIST of Cyril E. King Airport on St. Thomas without its first letter. These records do not show flights to or from Istanbul.",
-  "rationale": "In all 105 general-aviation records, the departure (OUTBOUND) or arrival (INBOUND) is the U.S. airport and the other endpoint is XXX. IST is in the U.S. slot all 59 times, never in the other. U.S. codes appear without their first letter (KTEB as TEB), which is harmless for codes starting with K; TIST becomes IST, the code of Istanbul Ataturk Airport. JSJ (TJSJ, San Juan) and SDL ('MIDLANDA', Sweden; KSDL is Scottsdale Airport) fit too. On 47 of 59 dates the logbook or other CBP entries point to St. Thomas. On June 24, 2010 a CBP form names the St. Thomas airport as departure airport where the record says IST. On December 22, 2010 a helicopter is recorded leaving IST and is the subject of a query on St. Thomas; the two airports are about 9,000 km apart.",
+  "rationale": "In all 105 general-aviation records, the departure (OUTBOUND) or arrival (INBOUND) is the U.S. airport and the other endpoint is XXX. IST is in the U.S. slot all 59 times, never in the other. U.S. codes appear without their first letter (KTEB as TEB), which is harmless for codes starting with K; TIST becomes IST, the code of Istanbul Ataturk Airport. JSJ (TJSJ, San Juan) and SDL ('MIDLANDA', Sweden; KSDL is Scottsdale Airport) fit too. On 47 of 59 dates the logbook or other CBP entries point to St. Thomas. On June 24, 2010 a CBP form names the St. Thomas airport as departure airport where the record says IST. On December 22, 2010 a helicopter is recorded leaving IST and is the subject of a query on St. Thomas; the two airports are about 9,000 km apart. The operator's own eAPIS forms name TIST for 30 of the 59 records and no other airport in that place, including for the helicopter on December 22, 2010.",
   "supporting_fact_ids": [
     "FACT-EFTA02848586-P235-IST",
     "FACT-EFTA02848586-P321-SITE",
@@ -13,12 +13,16 @@
     "FACT-EFTA00159209-P19-N722JE",
     "FACT-EFTA02848586-P529-SDL",
     "FACT-EFTA02848586-P219-JSJ",
-    "FACT-EFTA02847823-P03-ORIGIN"
+    "FACT-EFTA02847823-P03-ORIGIN",
+    "FACT-HOUSE-OVERSIGHT-004596-DEP",
+    "FACT-HOUSE-OVERSIGHT-004600-DEP",
+    "FACT-HOUSE-OVERSIGHT-004010-ARR"
   ],
   "supporting_analysis_ids": [
-    "ANA-CBP-IST-TIST-CODES"
+    "ANA-CBP-IST-TIST-CODES",
+    "ANA-EAPIS-IST-TIST"
   ],
-  "counter_evidence": "The printout itself prints the name ATATURK next to the code. 12 of the 59 dates have no same-day St. Thomas entry in the sources. STT, the usual code of St. Thomas, does appear in records of other carriers (pages 200 and 201). No document describing how the system shortens airport codes has been found. The facts still need a second human reviewer.",
+  "counter_evidence": "The printout itself prints the name ATATURK next to the code. 3 of the 59 dates (January 14 and February 9, 2011; January 1, 2012) have no same-day St. Thomas entry in the sources. STT, the usual code of St. Thomas, does appear in records of other carriers (pages 200 and 201). No document describing how the system shortens airport codes has been found. The facts still need a second human reviewer.",
   "falsification_criteria": "A logbook, manifest, flight plan or airport record that places one of these aircraft in Istanbul on one of the 59 dates would refute the claim for that date. An IST record in the other slot (arrival if OUTBOUND, departure if INBOUND) would weaken the explanation, as would a general-aviation record showing St. Thomas as STT or CBP documentation of a different meaning.",
   "status": "supported",
   "notes": "Limited to private-aircraft records in this one release. It does not address commercial travel."
