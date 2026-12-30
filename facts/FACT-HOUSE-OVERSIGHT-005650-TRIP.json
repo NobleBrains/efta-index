@@ -1,0 +1,19 @@
+{
+  "id": "FACT-HOUSE-OVERSIGHT-005650-TRIP",
+  "source_id": "SRC-HOUSE-OVERSIGHT-005650",
+  "document_type": "index-or-manifest",
+  "attribution": "Passenger manifest form headed JEGE, INC., published by the U.S. House Committee on Oversight and Government Reform",
+  "evidence_type": "visual-observation",
+  "location": "HOUSE_OVERSIGHT_005650, single page",
+  "statement": "The manifest lists trip 414 of aircraft N908JE on December 20, 2006 from TIST (St. Thomas) to SBGR (São Paulo, Brazil), with airframe hours 33348.0 before and 33354.2 after the flight.",
+  "evidence": "12-20, 2006; FROM TIST; TO SBGR; 10:36 PM; 6:49 AM; Trip Number 414; Flight Time 6+13; AIRFRAME 33348.0, 6.2, 33354.2",
+  "date_referenced": "2006-12-20",
+  "confidence": "medium",
+  "status": "unverified",
+  "tags": [
+    "flight-manifest",
+    "travel",
+    "aircraft"
+  ],
+  "notes": "Handwriting on a printed form, read from the image. The arrival time of 6:49 AM implies a landing on December 21. Jeffrey Epstein is the printed first passenger."
+}

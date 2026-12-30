@@ -1,0 +1,18 @@
+{
+  "id": "HYP-N908JE-SAO-PAULO-2006",
+  "title": "N908JE stayed in São Paulo from December 21 to 23, 2006",
+  "category": "timeline",
+  "hypothesis": "Aircraft N908JE landed in São Paulo on the morning of December 21, 2006 and did not fly again until it left for St. Thomas on December 23, 2006.",
+  "rationale": "The manifests of trips 414 and 415 are consecutive in number. The airframe hours after trip 414 (33354.2) equal those before trip 415 (33354.2), which leaves no room for a flight in between. A CBP query on St. Thomas on December 23, 2006 names flight N908. The pilot logbook has no N908JE flight between no. 408 and no. 416, so trips 414 and 415 fit its gap. The query is printed with the time 10:18, before the manifest's arrival time of 11:01. The printout states no time zone; read as U.S. Eastern time it is 11:18 on St. Thomas, 17 minutes after landing.",
+  "supporting_fact_ids": [
+    "FACT-HOUSE-OVERSIGHT-005650-TRIP",
+    "FACT-HOUSE-OVERSIGHT-005649-TRIP",
+    "FACT-EFTA02848586-P162-QUERY",
+    "FACT-EFTA02848586-P162-FLIGHT",
+    "FACT-EFTA00159209-P04-TRIPS"
+  ],
+  "counter_evidence": "The manifests are handwritten company records and were read once. No Brazilian airport or customs record has been checked. A third-party flight list dates the outbound flight December 21, probably by its arrival.",
+  "falsification_criteria": "A manifest, logbook, airport or customs record showing N908JE in flight or at another airport between the landing on December 21 and the departure on December 23, 2006 would refute this.",
+  "status": "supported",
+  "notes": "This concerns the aircraft only. It does not show where its passengers stayed, or where any photograph was taken."
+}
