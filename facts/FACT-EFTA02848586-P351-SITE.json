@@ -1,0 +1,21 @@
+{
+  "id": "FACT-EFTA02848586-P351-SITE",
+  "source_id": "SRC-EFTA02848586",
+  "document_type": "official-log",
+  "attribution": "U.S. Customs and Border Protection, PQH API/HIT DATA printout dated 042814",
+  "evidence_type": "visual-observation",
+  "location": "PDF page 351 (EFTA02848936)",
+  "statement": "For December 22, 2010, time 1722, the printout lists a query at the site 'A511-CBP-CYRIL E [redacted], INTL' with the flight or vessel number 722JE.",
+  "evidence": "122210 1722 CUS; A511-CBP-CYRIL E [redacted], INTL; FLT/VES NUMBER : 722JE",
+  "analysis_id": "ANA-CBP-IST-TIST-CODES",
+  "date_referenced": "2010-12-22",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "border-record",
+    "travel",
+    "aircraft",
+    "airport-code"
+  ],
+  "notes": "Read from the page image; the text layer of this page does not contain the site line."
+}

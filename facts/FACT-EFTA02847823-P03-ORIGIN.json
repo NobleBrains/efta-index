@@ -1,0 +1,20 @@
+{
+  "id": "FACT-EFTA02847823-P03-ORIGIN",
+  "source_id": "SRC-EFTA02847823",
+  "document_type": "official-log",
+  "attribution": "U.S. Customs and Border Protection, secondary inspection form",
+  "evidence_type": "visual-observation",
+  "location": "PDF page 3 (EFTA02847825)",
+  "statement": "For June 24, 2010, time 21:40, the form gives the port West Palm Beach, direction Inbound, and the departure airport 'ST [redacted] IS.-H S TRUMAN AIRPORT'.",
+  "evidence": "Port Crossing Date: 06/24/2010 21:40:00; Departure Airport: ST [redacted] IS.-H S TRUMAN AIRPORT; Airline: GENERAL AVIATION (*GA)",
+  "analysis_id": "ANA-CBP-IST-TIST-CODES",
+  "date_referenced": "2010-06-24",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "border-record",
+    "travel",
+    "airport-code"
+  ],
+  "notes": "Read from the page image. Harry S. Truman Airport is the former name of Cyril E. King Airport on St. Thomas. For the same date, page 309 of SRC-EFTA02848586 gives the departure location IST for N909JE."
+}

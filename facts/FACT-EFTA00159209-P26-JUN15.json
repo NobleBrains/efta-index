@@ -1,0 +1,21 @@
+{
+  "id": "FACT-EFTA00159209-P26-JUN15",
+  "source_id": "SRC-EFTA00159209",
+  "document_type": "official-log",
+  "attribution": "Handwritten pilot logbook released by the U.S. Department of Justice",
+  "evidence_type": "visual-observation",
+  "location": "PDF page 26 (EFTA00159234), rows 7 and 8",
+  "statement": "For June 15, 2013, the logbook lists two flights of N909JE: LFPB to LPAZ, then LPAZ to TIST.",
+  "evidence": "15, N909JE, LFPB-LPAZ; 15, N909JE, LPAZ-TIST",
+  "analysis_id": "ANA-CBP-IST-TIST-CODES",
+  "date_referenced": "2013-06-15",
+  "confidence": "medium",
+  "status": "unverified",
+  "tags": [
+    "pilot-logbook",
+    "travel",
+    "aircraft",
+    "airport-code"
+  ],
+  "notes": "Handwriting, read from the page image; aircraft and month are carried down by ditto marks. TIST is the ICAO code of Cyril E. King Airport. The remarks column was not transcribed."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "FACT-EFTA02848586-P219-JSJ",
+  "source_id": "SRC-EFTA02848586",
+  "document_type": "official-log",
+  "attribution": "U.S. Customs and Border Protection, PQH API/HIT DATA printout dated 042814",
+  "evidence_type": "visual-observation",
+  "location": "PDF page 219 (EFTA02848804); repeated on page 618",
+  "statement": "For November 27, 2013, the printout gives aircraft N331JE, arrival location JSJ ('SAN JUAN'), departure location XXX ('unknown airport'), and direction INBOUND.",
+  "evidence": "FLT/VES NUMBER : N331JE; ARRIVAL LOCATION : JSJ SAN JUAN; DEPARTURE LOCATION : XXX; INBOUND/OUTBOUND : INBOUND",
+  "analysis_id": "ANA-CBP-IST-TIST-CODES",
+  "date_referenced": "2013-11-27",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "border-record",
+    "travel",
+    "aircraft",
+    "airport-code"
+  ],
+  "notes": "Read from the page image. TJSJ is the ICAO code of the main airport of San Juan, Puerto Rico; the usual three-letter code is SJU."
+}
