@@ -1,0 +1,20 @@
+{
+  "id": "FACT-HOUSE-OVERSIGHT-006076-JAN01",
+  "source_id": "SRC-HOUSE-OVERSIGHT-006076",
+  "document_type": "official-log",
+  "attribution": "Helicopter log sheet for N491GM, published by the U.S. House Committee on Oversight and Government Reform",
+  "evidence_type": "visual-observation",
+  "location": "HOUSE_OVERSIGHT_006076, flight table",
+  "statement": "The log of helicopter N491GM lists a flight on January 1, 2006 with 'BVI' in the 'type of flight' column, 1.5 aircraft hours, 3 engine starts and 5 landings.",
+  "evidence": "1.1/06; BVI; 1.5; 3; 5; 5",
+  "analysis_id": "ANA-N491GM-LOG-CBP",
+  "date_referenced": "2006-01-01",
+  "confidence": "medium",
+  "status": "unverified",
+  "tags": [
+    "aircraft",
+    "travel",
+    "helicopter-log"
+  ],
+  "notes": "'BVI' is read as British Virgin Islands. The row above it is dated 12.29 and says 'LSJ'; the log has no row for December 27."
+}

@@ -1,0 +1,78 @@
+{
+  "id": "ANA-N491GM-LOG-CBP",
+  "title": "Log of helicopter N491GM compared with CBP queries on St. Thomas, winter 2005/2006",
+  "source_ids": [
+    "SRC-EFTA02848586",
+    "SRC-HOUSE-OVERSIGHT-006075",
+    "SRC-HOUSE-OVERSIGHT-006076",
+    "SRC-HOUSE-OVERSIGHT-006078",
+    "SRC-HOUSE-OVERSIGHT-006080"
+  ],
+  "method": "cross-reference",
+  "scope": "CBP queries at site A511 from November 2005 to June 2006; log sheets HOUSE_OVERSIGHT_006073 to 006088",
+  "tool_paths": [
+    "tools/cbp_crossings.py"
+  ],
+  "reproduction_command": "python3 -I tools/cbp_crossings.py --text ~/.cache/efta-index/text/SRC-EFTA02848586.txt --site A511",
+  "findings_summary": "The CBP printout lists seven queries on Jeffrey Epstein on St. Thomas in this period. One belongs to another aircraft. Of the other six, four fall on a date for which the helicopter log names a place outside U.S. territory: December 22, 2005 (entry beginning 'NEC'), January 1, 2006 ('BVI'), January 29, 2006 ('BVI') and February 19, 2006 ('ST Barths'). No query falls on a date for which the log says only 'LSJ'. December 27, 2005 has no log row, and the log entry for June 2006 has no day. Only the query of December 22 also names the helicopter (491GM). For that row, a round trip LSJ, Necker Island, St. Thomas, LSJ is about 76 nautical miles, or 0.6 hours at 120 knots, and fits the logged 1.2 hours. The same trip by way of Nevis is about 305 nautical miles, or 2.5 hours, and does not fit. The outcome is inconclusive because two dates and one word are hard to read.",
+  "outcome": "inconclusive",
+  "limitations": "The handwriting was read once by an AI. Two of the four matching dates have an ambiguous digit, and the reader knew the CBP dates, which can bias such readings. The log gives no times, legs or passengers. Other log rows with places outside U.S. territory ('VG' on November 21 and 22, 2005, 'S Barth' on January 23, 2006, as read) have no CBP query; that is no contradiction, because the log does not say who was aboard. The hours on sheet 006075 do not add up (4.7 as read, 4.3 as written). Distances are great-circle values and the speed is an assumption.",
+  "checked_candidates": [
+    {
+      "label": "2005-12-22, flight 491GM (p.170)",
+      "status": "matched",
+      "reason": "Log row of the same date, entry beginning 'NEC'"
+    },
+    {
+      "label": "2005-12-27, flight N4916 (p.171)",
+      "status": "inconclusive",
+      "reason": "No log row for December 27; the nearest rows are December 24 and December 29, both 'LSJ'"
+    },
+    {
+      "label": "2006-01-01, flight UNKN (p.168)",
+      "status": "matched",
+      "reason": "Log row of the same date, 'BVI'"
+    },
+    {
+      "label": "2006-01-29, flight GAA (p.169)",
+      "status": "matched",
+      "reason": "Log row read as January 29, 'BVI'; the day could also be 27"
+    },
+    {
+      "label": "2006-02-19, flight UNKN (p.167)",
+      "status": "matched",
+      "reason": "Log row read as February 19, 'ST Barths'; the day could also be 14"
+    },
+    {
+      "label": "2006-06-09, flight 1 (p.165)",
+      "status": "inconclusive",
+      "reason": "A 'ST Barths' row on HOUSE_OVERSIGHT_006086 gives only month and year (6/06)"
+    },
+    {
+      "label": "2005-11-20, flight N908J (p.172)",
+      "status": "excluded",
+      "reason": "Different aircraft; manifest HOUSE_OVERSIGHT_005778 (trip 355, year misprinted as 2004) lists N908JE from Antigua to TIST on November 20"
+    }
+  ],
+  "metrics": {
+    "cbp_queries_a511": 7,
+    "same_date_matches": 4,
+    "matches_with_ambiguous_digit": 2,
+    "inconclusive": 2,
+    "other_aircraft": 1
+  },
+  "derived_fact_ids": [
+    "FACT-HOUSE-OVERSIGHT-006075-DEC22",
+    "FACT-HOUSE-OVERSIGHT-006076-JAN01",
+    "FACT-HOUSE-OVERSIGHT-006078-JAN29",
+    "FACT-HOUSE-OVERSIGHT-006080-FEB19",
+    "FACT-EFTA02848586-P170-QUERY",
+    "FACT-EFTA02848586-P171-QUERY",
+    "FACT-EFTA02848586-P168-QUERY",
+    "FACT-EFTA02848586-P169-QUERY",
+    "FACT-EFTA02848586-P167-QUERY"
+  ],
+  "related_hypothesis_ids": [
+    "HYP-N491GM-NECKER-2005"
+  ]
+}

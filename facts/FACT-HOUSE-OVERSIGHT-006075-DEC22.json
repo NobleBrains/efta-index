@@ -1,0 +1,20 @@
+{
+  "id": "FACT-HOUSE-OVERSIGHT-006075-DEC22",
+  "source_id": "SRC-HOUSE-OVERSIGHT-006075",
+  "document_type": "official-log",
+  "attribution": "Helicopter log sheet for N491GM, published by the U.S. House Committee on Oversight and Government Reform",
+  "evidence_type": "visual-observation",
+  "location": "HOUSE_OVERSIGHT_006075, flight table",
+  "statement": "The log of helicopter N491GM lists a flight on December 22, 2005 whose entry in the 'type of flight' column begins with 'NEC' and has an illegible end; the row shows 1.2 aircraft hours, 3 engine starts and 3 landings.",
+  "evidence": "12/22/05; NEC[illegible]; 1.2; 3; 3; 3",
+  "analysis_id": "ANA-N491GM-LOG-CBP",
+  "date_referenced": "2005-12-22",
+  "confidence": "medium",
+  "status": "unverified",
+  "tags": [
+    "aircraft",
+    "travel",
+    "helicopter-log"
+  ],
+  "notes": "The proposed reading is 'NECKR' for Necker Island. The hours of the five rows add up to 4.7 as read, but the sheet's total is 4.3; starts (10) and landings (22) do add up."
+}
