@@ -1,0 +1,19 @@
+{
+  "id": "SRC-FR-2026-17533",
+  "nickname": "doj-section-3-report-notice",
+  "title": "Report Under Public Law 119-38 (Federal Register notice with appended report)",
+  "publisher": "U.S. Department of Justice",
+  "document_ref": "FR Doc. 2026-17533, 91 FR 55356",
+  "document_type": "agency-memo",
+  "media_kind": "document",
+  "url": "https://www.govinfo.gov/content/pkg/FR-2026-08-27/pdf/2026-17533.pdf",
+  "archive_urls": [],
+  "retrieved_at": "2026-12-30",
+  "sha256": "14664cf5df54e222bcde5c00908db42e7fa1734cee07c8c923646de140472815",
+  "size_bytes": 561498,
+  "media_type": "application/pdf",
+  "page_count": 7,
+  "redaction_status": "none",
+  "status": "unverified",
+  "notes": "The first and last PDF pages also carry parts of unrelated notices. The appended six-page report is printed as page images without a text layer. It contains a list of named persons; per POLICY.md that list is not transcribed here, and a name appearing in it is not evidence of wrongdoing."
+}

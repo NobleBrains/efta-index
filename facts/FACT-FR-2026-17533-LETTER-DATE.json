@@ -1,0 +1,19 @@
+{
+  "id": "FACT-FR-2026-17533-LETTER-DATE",
+  "source_id": "SRC-FR-2026-17533",
+  "document_type": "agency-memo",
+  "attribution": "U.S. Department of Justice, report letter to Congress (appendix to the notice)",
+  "evidence_type": "text-quote",
+  "location": "PDF page 2 (91 FR 55357), report page 1 of 6",
+  "statement": "The report letter appended to the notice is dated February 14, 2026.",
+  "evidence": "February 14, 2026",
+  "date_referenced": "2026-02-14",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "public-law-119-38",
+    "reporting",
+    "date"
+  ],
+  "notes": "The appendix has no text layer: quote compared with the page image and checked with tools/verify_quote.py against local OCR text. One of two OCR passes dropped the space after the comma; the page image shows it."
+}

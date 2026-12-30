@@ -1,0 +1,18 @@
+{
+  "id": "FACT-FR-2026-17533-NO-CLASSIFIED",
+  "source_id": "SRC-FR-2026-17533",
+  "document_type": "agency-memo",
+  "attribution": "U.S. Department of Justice, report letter to Congress (appendix to the notice)",
+  "evidence_type": "text-quote",
+  "location": "PDF page 4 (91 FR 55359), report page 3 of 6",
+  "statement": "The report states that no materials were redacted or withheld on the ground of properly classified national defense or foreign policy information.",
+  "evidence": "no materials were redacted or withheld on that basis that a record “contain[ed] information specifically authorized under criteria established by an Executive order to be kept secret in the interest of national defense or foreign policy and are in fact properly classified pursuant to such Executive order.”",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "public-law-119-38",
+    "withholding",
+    "redaction"
+  ],
+  "notes": "The Department's own description, not independently checked. 'on that basis that' is in the source. The appendix has no text layer: quote compared with the page image and checked with tools/verify_quote.py against local OCR text."
+}

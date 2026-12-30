@@ -1,0 +1,17 @@
+{
+  "id": "FACT-FR-2026-17533-WITHHELD",
+  "source_id": "SRC-FR-2026-17533",
+  "document_type": "agency-memo",
+  "attribution": "U.S. Department of Justice, report letter to Congress (appendix to the notice)",
+  "evidence_type": "text-quote",
+  "location": "PDF page 3 (91 FR 55358), report page 2 of 6, 'Categories of Records Withheld'",
+  "statement": "The report states that the only records withheld were those in which permitted withholdings under section 2(c) and privileged material could not be separated from responsive material.",
+  "evidence": "The only category of records withheld were those records where permitted withholdings under Section 2(c) and privileged materials were not segregable from material responsive under Section 2(a).",
+  "confidence": "high",
+  "status": "unverified",
+  "tags": [
+    "public-law-119-38",
+    "withholding"
+  ],
+  "notes": "The Department's own description, not independently checked. The appendix has no text layer: quote compared with the page image and checked with tools/verify_quote.py against local OCR text."
+}
