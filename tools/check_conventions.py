@@ -413,6 +413,8 @@ def check_record_and_load(
         if folder == "sources" and data.get("status") == "replaced":
             archive_urls = data.get("archive_urls") or []
             reason = data.get("replacement_reason")
+            if reason is None:
+                errors.append(f"{rel_path}: replacement_reason is required when status is 'replaced'")
             if archive_urls and reason in (None, "victim-or-pii-redaction", "unknown"):
                 errors.append(
                     f"{rel_path}: archive_urls must be empty on replaced sources unless replacement_reason "
@@ -508,6 +510,53 @@ def check_cross_refs(
                         if isinstance(ana_id, str) and ana_id not in analysis_ids:
                             errors.append(f"{rel_path}: missing referenced analysis 'analyses/{ana_id}.json' (in {key})")
     return errors
+
+
+def check_replaced_source_facts(
+    sources: dict[str, dict[str, Any]],
+    facts: list[tuple[str, dict[str, Any]]],
+) -> list[str]:
+    """POLICY.md section 3: facts citing a replaced source must be marked needs-recheck."""
+    errors: list[str] = []
+    for rel_path, fact in facts:
+        src_id = fact.get("source_id")
+        source = sources.get(src_id) if isinstance(src_id, str) else None
+        if source and source.get("status") == "replaced" and fact.get("status") != "needs-recheck":
+            errors.append(f"{rel_path}: status must be 'needs-recheck' because source '{src_id}' is replaced")
+    return errors
+
+
+def _load_json_object(repo: Path, ref: str, rel_path: str) -> dict[str, Any] | None:
+    raw = run_git(repo, ["show", f"{ref}:{rel_path}"], binary=True)
+    assert isinstance(raw, bytes)
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _check_replaced_sources_in_range(
+    repo: Path,
+    head: str,
+    all_paths: set[str],
+    records: list[tuple[str, str, dict[str, Any]]],
+) -> list[str]:
+    """Check changed records, plus the unchanged facts or sources they relate to at head."""
+    sources = {Path(rel).stem: data for rel, folder, data in records if folder == "sources"}
+    facts = [(rel, data) for rel, folder, data in records if folder == "facts"]
+    if any(source.get("status") == "replaced" for source in sources.values()):
+        changed = {rel for rel, _ in facts}
+        for rel in sorted(all_paths - changed):
+            if rel.startswith("facts/") and rel.endswith(".json"):
+                fact = _load_json_object(repo, head, rel)
+                if fact is not None:
+                    facts.append((rel, fact))
+    for _, fact in facts:
+        src_id = fact.get("source_id")
+        if isinstance(src_id, str) and src_id not in sources and f"sources/{src_id}.json" in all_paths:
+            sources[src_id] = _load_json_object(repo, head, f"sources/{src_id}.json") or {}
+    return check_replaced_source_facts(sources, facts)
 
 
 def _is_allowed_commit_email(email: str) -> bool:
@@ -656,6 +705,12 @@ def check_working_tree(repo: Path) -> list[str]:
                 all_sources.append((rel, data))
         errors.extend(scan_pii(rel, text))
     errors.extend(check_cross_refs(all_paths, records, all_sources=all_sources))
+    errors.extend(
+        check_replaced_source_facts(
+            {Path(rel).stem: data for rel, data in all_sources},
+            [(rel, data) for rel, folder, data in records if folder == "facts"],
+        )
+    )
     return errors
 
 
@@ -748,6 +803,8 @@ def check_git_range(repo: Path, base: str, head: str, check_commit_msgs: bool = 
             checked_set.add(rel)
             errors.extend(check_nicknames(rel, data, nicknames))
         errors.extend(scan_pii(rel, text))
+
+    errors.extend(_check_replaced_sources_in_range(repo, head, all_paths, records_to_check))
 
     all_sources: list[tuple[str, dict[str, Any]]] | None = None
     if source_changed:
