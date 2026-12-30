@@ -1,20 +1,20 @@
 {
-  "id": "FACT-HOUSE-OVERSIGHT-003956-ARR-20131114",
-  "source_id": "SRC-HOUSE-OVERSIGHT-003956",
+  "id": "FACT-HOUSE-OVERSIGHT-004000-ARR",
+  "source_id": "SRC-HOUSE-OVERSIGHT-004000",
   "document_type": "index-or-manifest",
   "attribution": "eAPIS manifest of the aircraft operator, published by the U.S. House Committee on Oversight and Government Reform",
   "evidence_type": "text-quote",
-  "location": "Arrival manifest of N331JE for 2013-11-14",
+  "location": "HOUSE_OVERSIGHT_004000, single page",
   "statement": "The arrival manifest of aircraft N331JE states a local arrival at TIST (St. Thomas) from TUPJ on 2013-11-14 at 16:51.",
   "evidence": "Local Arrival Date: 11/14/2013 Local Arrival Time: 16:51",
   "analysis_id": "ANA-CBP-QUERY-TIME-ZONE",
   "date_referenced": "2013-11-14",
-  "confidence": "medium",
+  "confidence": "high",
   "status": "unverified",
   "tags": [
     "flight-manifest",
     "travel",
     "aircraft"
   ],
-  "notes": "The time is filed before the flight and is an estimate. Read from the text file only; the page image was not compared. Names and personal data on the form are not transcribed."
+  "notes": "The time is filed before the flight. Compared with the page image. Names and personal data on the form are not transcribed."
 }

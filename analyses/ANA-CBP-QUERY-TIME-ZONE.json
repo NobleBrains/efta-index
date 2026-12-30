@@ -1,12 +1,15 @@
 {
   "id": "ANA-CBP-QUERY-TIME-ZONE",
-  "title": "Time zone of the query times in the CBP printout, tested against recorded and filed arrival times",
+  "title": "Time zone of the site A511 query times in the CBP printout, tested against arrival times",
   "source_ids": [
     "SRC-EFTA02848586",
     "SRC-HOUSE-OVERSIGHT-005778",
     "SRC-HOUSE-OVERSIGHT-005649",
+    "SRC-HOUSE-OVERSIGHT-004590",
     "SRC-HOUSE-OVERSIGHT-004522",
-    "SRC-HOUSE-OVERSIGHT-003956"
+    "SRC-HOUSE-OVERSIGHT-004030",
+    "SRC-HOUSE-OVERSIGHT-004015",
+    "SRC-HOUSE-OVERSIGHT-004000"
   ],
   "method": "cross-reference",
   "scope": "Queries at site A511 whose date has an arrival of the same aircraft at TIST in a manifest or eAPIS form",
@@ -16,7 +19,7 @@
   "reproduction_command": "python3 -I tools/time_offsets.py --analysis analyses/ANA-CBP-QUERY-TIME-ZONE.json",
   "findings_summary": "Seven queries at site A511 could be paired with an arrival of the same aircraft. Read as U.S. Eastern time, the queries lie between 8 minutes before and 26 minutes after the arrival, in winter and in summer. Read as St. Thomas time, the five winter queries lie 34 to 68 minutes before the arrival, while the two summer queries, when both zones agree, lie 17 and 26 minutes after it. On November 20, 2005 the reading as local time would put the query 12 minutes before the aircraft left Antigua. The manifest times are local: for trips 414 and 415, departure time, flight time and time zones give the written arrival times to the minute.",
   "outcome": "confirmed",
-  "limitations": "Only two pairs fall in summer. Five arrival times come from forms filed before the flight. The pairs were chosen from queries that have a readable arrival; November 29, 2013 was left out because several arrival forms disagree. Queries at site A512 ('PRECL') were not used: they pair with departures, whose filed times scatter too widely to decide. Nothing here shows the zone of dates without time of day ('0000') or of other printouts.",
+  "limitations": "Tested for site A511 only; most queries on St. Thomas are at A512 (preclearance). For six winter A512 departures with a form, query minus filed departure in minutes, as local / as Eastern: 2011-12-11 -28/+32, 2012-02-13 -104/-44, 2012-11-15 +3/+63, 2013-01-10 +8/+68, 2013-02-14 -46/+14, 2013-12-14 -50/+10. Preclearance should precede takeoff, so these lean towards local time, unless the filed departures slipped; no recorded A512 departures were checked. Only two A511 pairs fall in summer. Five arrival times were filed before the flight. November 29, 2013 is left out because several arrival forms disagree.",
   "metrics": {
     "pairs": [
       {
@@ -40,7 +43,7 @@
         "arrival": "09:59",
         "query": "09:25",
         "arrival_source": "eAPIS",
-        "arrival_fact": "FACT-HOUSE-OVERSIGHT-004522-ARR-20110107",
+        "arrival_fact": "FACT-HOUSE-OVERSIGHT-004590-ARR",
         "query_fact": "FACT-EFTA02848586-P347-QUERY"
       },
       {
@@ -48,7 +51,7 @@
         "arrival": "17:59",
         "query": "17:16",
         "arrival_source": "eAPIS",
-        "arrival_fact": "FACT-HOUSE-OVERSIGHT-004522-ARR-20130104",
+        "arrival_fact": "FACT-HOUSE-OVERSIGHT-004522-ARR",
         "query_fact": "FACT-EFTA02848586-P324-QUERY"
       },
       {
@@ -56,7 +59,7 @@
         "arrival": "17:21",
         "query": "17:47",
         "arrival_source": "eAPIS",
-        "arrival_fact": "FACT-HOUSE-OVERSIGHT-003956-ARR-20130414",
+        "arrival_fact": "FACT-HOUSE-OVERSIGHT-004030-ARR",
         "query_fact": "FACT-EFTA02848586-P323-QUERY"
       },
       {
@@ -64,7 +67,7 @@
         "arrival": "18:36",
         "query": "18:53",
         "arrival_source": "eAPIS",
-        "arrival_fact": "FACT-HOUSE-OVERSIGHT-003956-ARR-20130910",
+        "arrival_fact": "FACT-HOUSE-OVERSIGHT-004015-ARR",
         "query_fact": "FACT-EFTA02848586-P320-QUERY"
       },
       {
@@ -72,7 +75,7 @@
         "arrival": "16:51",
         "query": "15:43",
         "arrival_source": "eAPIS",
-        "arrival_fact": "FACT-HOUSE-OVERSIGHT-003956-ARR-20131114",
+        "arrival_fact": "FACT-HOUSE-OVERSIGHT-004000-ARR",
         "query_fact": "FACT-EFTA02848586-P314-QUERY"
       }
     ]
@@ -80,11 +83,11 @@
   "derived_fact_ids": [
     "FACT-HOUSE-OVERSIGHT-005778-TRIP",
     "FACT-HOUSE-OVERSIGHT-005649-TRIP",
-    "FACT-HOUSE-OVERSIGHT-004522-ARR-20110107",
-    "FACT-HOUSE-OVERSIGHT-004522-ARR-20130104",
-    "FACT-HOUSE-OVERSIGHT-003956-ARR-20130414",
-    "FACT-HOUSE-OVERSIGHT-003956-ARR-20130910",
-    "FACT-HOUSE-OVERSIGHT-003956-ARR-20131114",
+    "FACT-HOUSE-OVERSIGHT-004590-ARR",
+    "FACT-HOUSE-OVERSIGHT-004522-ARR",
+    "FACT-HOUSE-OVERSIGHT-004030-ARR",
+    "FACT-HOUSE-OVERSIGHT-004015-ARR",
+    "FACT-HOUSE-OVERSIGHT-004000-ARR",
     "FACT-EFTA02848586-P172-QUERY",
     "FACT-EFTA02848586-P162-QUERY",
     "FACT-EFTA02848586-P347-QUERY",
